@@ -76,4 +76,10 @@
     <Project Path="Modules/Crawler/Crawler.Infrastructure/Crawler.Infrastructure.csproj" />
     <Project Path="Modules/Crawler/Crawler.API/Crawler.API.csproj" />
   </Folder>
+  <Folder Name="/Modules/Admin/">
+    <Project Path="Modules/Admin/Admin.Domain/Admin.Domain.csproj" />
+    <Project Path="Modules/Admin/Admin.Application/Admin.Application.csproj" />
+    <Project Path="Modules/Admin/Admin.Infrastructure/Admin.Infrastructure.csproj" />
+    <Project Path="Modules/Admin/Admin.API/Admin.API.csproj" />
+  </Folder>
 </Solution>

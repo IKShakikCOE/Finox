@@ -13,6 +13,7 @@ using Calendar.API;
 using Advisor.API;
 using Dashboard.API;
 using Crawler.API;
+using Admin.API;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -32,7 +33,8 @@ builder.Services.AddControllers()
     .AddApplicationPart(typeof(Calendar.API.Controllers.CalendarController).Assembly)
     .AddApplicationPart(typeof(Advisor.API.Controllers.AdvisorController).Assembly)
     .AddApplicationPart(typeof(Dashboard.API.Controllers.DashboardController).Assembly)
-    .AddApplicationPart(typeof(Crawler.API.Controllers.CrawlerController).Assembly);
+    .AddApplicationPart(typeof(Crawler.API.Controllers.CrawlerController).Assembly)
+    .AddApplicationPart(typeof(Admin.API.Controllers.AdminController).Assembly);
 
 builder.Services.AddTrackerModule(builder.Configuration);
 builder.Services.AddBankModule(builder.Configuration);
@@ -45,6 +47,7 @@ builder.Services.AddCalendarModule(builder.Configuration);
 builder.Services.AddAdvisorModule(builder.Configuration);
 builder.Services.AddDashboardModule(builder.Configuration);
 builder.Services.AddCrawlerModule(builder.Configuration);
+builder.Services.AddAdminModule(builder.Configuration);
 
 var keycloakSection = builder.Configuration.GetSection("Keycloak");
 if (keycloakSection.Exists() && !string.IsNullOrWhiteSpace(keycloakSection["BaseUrl"]))
