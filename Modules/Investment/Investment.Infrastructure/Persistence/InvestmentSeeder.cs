@@ -21,16 +21,16 @@ public static class InvestmentSeeder
             Id = lead1Id,
             CompanyName = "Micro Capital",
             Industry = "Aquaculture & Fish",
-            OfferSummary = "Micro Capital একুরিয়াম ফিশ হারভেস্ট প্রজেক্ট: ১৫,০০০ টাকার শেয়ারে মাসিক ২,২০০ - ২,৮০০ টাকা লাভের অফার।",
-            RawText = "একুরিয়াম ফিশ হারভেস্ট প্রজেক্ট | APP PROMOTIONAL FLASH OFFER. রেগুলার শেয়ার মূল্য: ২৫,০০০ টাকা, Flash Price: মাত্র ১৫,০০০ / শেয়ার। প্রতি শেয়ারে মাসিক লাভ: ২,২০০ – ২,৮০০ টাকা। MicroCapital App Download & Install করে App-এর মাধ্যমে Purchase করতে হবে। Offer Duration: ২৪ ঘণ্টা। WhatsApp: 01710-286515",
+            OfferSummary = "Aquarium fish harvest project offering BDT 2,200-2,800 monthly profit on a BDT 15,000 share.",
+            RawText = "Aquarium Fish Harvest Project | APP FLASH OFFER. Share price: BDT 15,000. Monthly profit: BDT 2,200-2,800. Purchase via MicroCapital App. WhatsApp: 01710-286515",
             SourceChannel = "Facebook Ad",
             ContactInfo = "01710-286515 | www.microcapitalbd.com",
             Location = "Online / Satkhira",
             MinimumInvestment = 15000m,
             PromisedMonthlyReturnPercent = 16.5m,
-            PayoutFrequency = "প্রজেক্ট মেয়াদান্তে (৬ মাস পর)",
-            LockInPeriod = "৬ মাস",
-            OfferedSecurity = "অ্যাপ মেম্বারশিপ",
+            PayoutFrequency = "End of term (6 months)",
+            LockInPeriod = "6 Months",
+            OfferedSecurity = "App Membership",
             TrustScore = 4,
             RiskLevel = "SCAM",
             ShariahStatus = "NON_COMPLIANT",
@@ -38,43 +38,10 @@ public static class InvestmentSeeder
             CreatedAt = now.AddDays(-1),
             ExternalWebsiteUrl = "https://www.microcapitalbd.com",
             AppPackageName = "com.microcapitalbd.webapp",
-            DomainWhoisSummary = "ডোমেইন: microcapitalbd.com | রেজিস্ট্রেশন: ৯ জুন ২০২৬ (Namecheap) | মেয়াদ: ১ বছর | ক্লাউডফ্লেয়ার প্রক্সি দিয়ে প্রকৃত সার্ভার আইপি লুকানো | আরজেএসসি ভেরিফিকেশন অনুপস্থিত",
-            AppStorePackageSummary = "প্যাকেজ: com.microcapitalbd.webapp | প্রকাশক: ArchCode Solutions (সাতক্ষীরা) | আর্কিটেকচার: সাধারণ আনসিকিউরড WebView মোড়ক | ডাউনলোড: <১০০ বার | ফিনটেক সিকিউরিটি জিরো",
-            ReputationSearchSummary = "অনলাইন ও সোশ্যাল ফোরাম রেকর্ড: ফেসবুক গ্রুপে 'Micro Capital' এর বিরুদ্ধে প্রতারণা ও টাকা আটকে রাখার অভিযোগ। কোনো বিএসইসি কালেক্টিভ ইনভেস্টমেন্ট স্কিম (CIS) অনুমোদন নেই।",
-            DeepInvestigationReportMarkdown = @"# 🕵️‍♂️ ফিনক্স ডিপ ফরেনসিক ইনভেস্টিগেশন: Micro Capital (একুরিয়াম ফিশ হারভেস্ট)
-**তদন্তের তারিখ:** সেপ্টেম্বর ২০২৬ | **চূড়ান্ত স্কোর:** ৪/১০০ | **ঝুঁকির স্তর:** 🚨 চরম স্ক্যাম (100% Ponzi Scheme)
-
----
-### 📌 ১. এক্সিকিউটিভ সামারি
-Micro Capital নামক প্রতিষ্ঠানটি Google Play Store অ্যাপের মাধ্যমে 'একুরিয়াম ফিশ হারভেস্ট প্রজেক্ট' নামে সাধারণ মানুষের কাছ থেকে ১৫,০০০ টাকা মূল্যের শেয়ার বিক্রি করছে। প্রতি শেয়ারে মাসিক ২,২০০ থেকে ২,৮০০ টাকা লাভের প্রতিশ্রুতি দিচ্ছে, যা মাসিক ১৪.৬% থেকে ১৮.৬% এবং বার্ষিক ১৭৬% থেকে ২২৪% নিট রিটার্ন! ফিন্যান্সিয়াল ম্যাথমেটিক্স, কোম্পানি ও ডোমেইন রেকর্ড এবং প্লে-স্টোর অ্যাপ আর্কিটেকচার বিশ্লেষণে এটি একটি শতভাগ নিশ্চিত পনজি স্কিম।
-
----
-### 🌐 ২. ডোমেইন ও প্রযুক্তিগত ফরেনসিক
-- **ডোমেইন:** `microcapitalbd.com`
-- **হু-ইজ রেকর্ড:** রেজিস্ট্রেশন তারিখ ৯ জুন ২০২৬ (Namecheap, Inc.)। ডোমেইনের বয়স ৩ মাসেরও কম। প্রাইভেসি গার্ড দিয়ে মালিকের নাম ও আসল ঠিকানা লুকানো।
-- **মোবাইল অ্যাপ্লিকেশন:** `com.microcapitalbd.webapp`। এটি কোনো নেটিভ ফিনটেক বা ব্যাংকিং অ্যাপ নয়; এটি সাতক্ষীরার 'ArchCode Solutions' নামক ডেভেলপার দিয়ে তৈরি একটি সস্তা WebView মোড়ক। এর উদ্দেশ্য বাংলাদেশ ব্যাংকের অনলাইন পেমেন্ট নজরদারি এড়িয়ে নগদ/বিকাশ চ্যানেলে টাকা সরিয়ে নেওয়া।
-- **ওয়েবসাইট লিংক ট্র্যাপ:** ওয়েবসাইটের Terms of Service এবং Refund Policy লিংকে ক্লিক করলে কোনো পৃষ্ঠা খোলে না, কেবল ডামি `#` এঙ্করে আটকে থাকে।
-
----
-### 📊 ৩. ক্যাশফ্লো ও পনজি ম্যাথমেটিক্স
-- মাছ চাষ বা একুরিয়াম ফিডিংয়ে খাদ্য খরচ, মড়ক ও পানির পিএইচ পরিবর্তনের ঝুঁকি থাকে। বিশ্ববাজারে বা বাংলাদেশে কোনো বাস্তব একুরিয়াম ব্যবসায় বার্ষিক ২২৪% নিট মুনাফা সম্ভব নয়।
-- এই অস্বাভাবিক লাভ পুরোনো গ্রাহককে দেওয়া হয় কেবল নতুন গ্রাহকের আনা ১৫,০০০ টাকার মূলধন থেকে (ক্লাসিক চার্লস পনজি মডেল)।
-
----
-### ⚖️ ৪. আইনি রেগুলেশন ও লক-ইন ফাঁদ
-- ব্যাংক কোম্পানি আইন ১৯৯১ ও বিএসইসি কালেক্টিভ ইনভেস্টমেন্ট স্কিম (CIS) বিধিমালা অনুযায়ী জনসাধারণের কাছ থেকে আমানত সংগ্রহের কোনো লাইসেন্স এদের নেই।
-- প্রজেক্ট মেয়াদান্তে (৬ মাস পর) লভ্যাংশ ও আসল দেওয়ার শর্ত দিয়ে গ্রাহকের মূলধন ৬ মাসের জন্য হাইজ্যাক করা হয়, যাতে এই সময়ের মধ্যে প্রতিষ্ঠাতারা অর্থ নিয়ে পালিয়ে যেতে পারে।
-
----
-### ☪️ ৫. ইসলামি শরিয়াহ অডিট
-- আমানতের ওপর ফিক্সড রিটার্ন নিশ্চিত করা ইসলামি শরিয়াহ অনুযায়ী সুস্পষ্ট 'রিবা' (সুদ)। ব্যবসা ও হিসাবের অস্বচ্ছতার কারণে এটি 'গারার' (অনিশ্চয়তা ও জুয়া)-এর অন্তর্ভুক্ত।
-
----
-### 🎯 ৬. চূড়ান্ত রায় ও করণীয় পদক্ষেপ
-**রায়: ১০০% পনজি স্কিম (Absolute Scam Alert)।**
-১. Micro Capital-এ এক পয়সাও বিনিয়োগ করবেন না।
-২. প্লে-স্টোর থেকে এদের অ্যাপ ইন্সটল করবেন না এবং কোনো বিকাশ/নগদ ওটিপি দেবেন না।
-৩. হোয়াটসঅ্যাপ নম্বর (01710-286515) অবিলম্বে ব্লক ও রিপোর্ট করুন।",
+            DomainWhoisSummary = "Domain: microcapitalbd.com | Registered: Jun 2026 (Namecheap) | Cloudflare masked | No RJSC record",
+            AppStorePackageSummary = "Package: com.microcapitalbd.webapp | Publisher: ArchCode Solutions | Basic WebView wrapper (<100 downloads)",
+            ReputationSearchSummary = "Online scam complaints reported; no BSEC Collective Investment Scheme (CIS) approval.",
+            DeepInvestigationReportMarkdown = "# Forensic Investigation: Micro Capital\n**Trust Score:** 4/100 | **Risk:** SCAM\n\n## Summary\nPromises 14.6%-18.6% monthly (176%-224% annual) returns via an unverified WebView app.\n\n## Red Flags\n- Unrealistic annualized returns (Ponzi structure)\n- WebView app bypassing banking oversight\n- 6-month capital lock-in",
             LastDeepInvestigatedAt = now.AddDays(-1)
         };
         var report1 = new AuditReport
@@ -82,24 +49,22 @@ Micro Capital নামক প্রতিষ্ঠানটি Google Play Stor
             Id = Guid.NewGuid(),
             InvestmentLeadId = lead1Id,
             FinancialSanityScore = 2,
-            FinancialSanityVerdict = "মাসিক ১৪.৬% - ১৮.৬% রিটার্ন (বার্ষিক ১৭৬% - ২২৪%) জীববৈচিত্র্য বা অ্যাকুয়াকালচারে কোনোভাবেই সম্ভব নয়। এটি স্পষ্ট পনজি ম্যাথমেটিক্স।",
+            FinancialSanityVerdict = "14.6%-18.6% monthly returns are unsustainable and indicate a Ponzi structure.",
             RegulatoryComplianceScore = 5,
-            RegulatoryVerdict = "RJSC বা বাংলাদেশ সিকিউরিটিজ অ্যান্ড এক্সচেঞ্জ কমিশনের (BSEC) কোনো কালেক্টিভ ইনভেস্টমেন্ট স্কিম (CIS) অনুমোদন নেই।",
+            RegulatoryVerdict = "No RJSC or BSEC Collective Investment Scheme (CIS) authorization.",
             CashflowAndLockInScore = 8,
-            CashflowVerdict = "প্লে স্টোরে ওয়েবভিউ অ্যাপ (com.microcapitalbd.webapp) তৈরি করে অনিবন্ধিত পেমেন্ট চ্যানেলে টাকা নিয়ে ৬ মাস লক-ইন রাখার ফাঁদ।",
+            CashflowVerdict = "6-month lock-in via an unregulated WebView app.",
             ShariahComplianceScore = 0,
-            ShariahVerdict = "ফিক্সড রিটার্নের নিশ্চয়তা এবং অস্বচ্ছ বিনিয়োগ ইসলামি শরিয়াহতে সরাসরি 'রিবা' ও প্রতারণা।",
+            ShariahVerdict = "Guaranteed fixed return on principal constitutes Riba (interest).",
             RedFlagsJson = JsonSerializer.Serialize(new[]
             {
-                "বার্ষিক ১৭৬% থেকে ২২৪% কাল্পনিক মুনাফার ফাঁদ",
-                "অপ্রমাণিত ওয়েবভিউ অ্যাপ ডাউনলোডে বাধ্য করে ব্যাংকিং নজরদারি এড়ানোর অপচেষ্টা",
-                "ওয়েবসাইটের টার্মস ও রিফান্ড পলিসি লিংকে ক্লিক করলে ডামি '#' এঙ্কর কাজ করে",
-                "নেমচিপে জুন ২০২৬-এ রেজিস্ট্রেশন করা অনামিক ডোমেইন",
-                "৬ মাস মূলধন সম্পূর্ণ আটকে রাখা ও প্রাথমিক লভ্যাংশ আটকানো"
+                "Unrealistic 176%-224% annualized return claim",
+                "Unverified WebView app used for collections",
+                "6-month full capital lock-in"
             }),
             VerifiedClaimsJson = JsonSerializer.Serialize(Array.Empty<string>()),
-            RecommendationSummary = "🚨 চরম প্রতারণা সতর্কবার্তা (100% Ponzi Scheme): Micro Capital-এ কোনো টাকা পাঠাবেন না। প্লে স্টোর অ্যাপ ইন্সটল করবেন না।",
-            ActionPlan = "১. অবিলম্বে হোয়াটসঅ্যাপে যোগাযোগ বিচ্ছিন্ন ও ব্লক করুন।\n২. কোনো ব্যাংকিং বা বিকাশ ওটিপি ও পেমেন্ট করবেন না।\n৩. এই প্রতিষ্ঠানকে স্ক্যাম ডাটাবেজে অন্তর্ভুক্ত রাখুন।",
+            RecommendationSummary = "Scam Alert: Do not invest or install the app.",
+            ActionPlan = "1. Block the WhatsApp contact.\n2. Do not send funds or OTPs.",
             AuditedAt = now.AddDays(-1)
         };
 
@@ -110,16 +75,16 @@ Micro Capital নামক প্রতিষ্ঠানটি Google Play Stor
             Id = lead2Id,
             CompanyName = "Haven Park",
             Industry = "Import & E-Commerce",
-            OfferSummary = "চীন থেকে পণ্য আমদানি করে দারাজ ও ফেসবুক শপে বিক্রির অংশীদারিত্ব। ১ লাখে মাসিক ৩-৪ হাজার (গড় ৪-৬%) লাভ।",
-            RawText = "Haven Park — বাংলাদেশে স্মার্ট ট্রেডিং ও ইমপোর্ট ব্যবসা। চায়না থেকে ট্রেন্ডিং প্রোডাক্ট ইমপোর্ট করে সেল। মাসিক প্রফিট (গড় ৪-৬%): ১ লাখ -> ৩-৪ হাজার টাকা, ৫ লাখ -> ১৮-২০ হাজার। নিরাপত্তা: স্ট্যাম্পে লিখিত চুক্তি, সিকিউরিটি চেক। ১ বছরের চুক্তি | ৩ মাস পর উইথড্র। অফিস: দক্ষিণ বনশ্রী, ব্লক-J, ঢাকা। হটলাইন: 01711-999872",
+            OfferSummary = "China import & e-commerce trading partnership offering 4%-6% monthly fixed profit.",
+            RawText = "Haven Park Smart Trading & Import. Monthly profit 4%-6%. Security: stamp agreement & security cheque. 1-year contract. Office: South Banasree, Dhaka. Hotline: 01711-999872",
             SourceChannel = "Facebook Ad",
             ContactInfo = "01716-411838 / 01711-999872",
-            Location = "দক্ষিণ বনশ্রী, ব্লক-J, রোড-০৫, ঢাকা",
+            Location = "South Banasree, Dhaka",
             MinimumInvestment = 100000m,
             PromisedMonthlyReturnPercent = 4.5m,
-            PayoutFrequency = "মাসিক",
-            LockInPeriod = "১ বছর (৩ মাস পর উইথড্র সুবিধা দাবি)",
-            OfferedSecurity = "৩০০ টাকার স্ট্যাম্প ও ব্যক্তিগত ব্যাংক সিকিউরিটি চেক",
+            PayoutFrequency = "Monthly",
+            LockInPeriod = "1 Year",
+            OfferedSecurity = "Stamp & Security Cheque",
             TrustScore = 18,
             RiskLevel = "SCAM",
             ShariahStatus = "NON_COMPLIANT",
@@ -131,46 +96,42 @@ Micro Capital নামক প্রতিষ্ঠানটি Google Play Stor
             Id = Guid.NewGuid(),
             InvestmentLeadId = lead2Id,
             FinancialSanityScore = 15,
-            FinancialSanityVerdict = "বাণিজ্যিক ই-কমার্স ট্রেডিংয়ে মাসিক ৪-৬% (বার্ষিক ৪৮-৭২%) নিশ্চিত নিট মুনাফা টানা প্রদান করা অর্থনৈতিকভাবে অসম্ভব।",
+            FinancialSanityVerdict = "Guaranteed 4%-6% monthly (48%-72% annual) profit is unsustainable in e-commerce trading.",
             RegulatoryComplianceScore = 20,
-            RegulatoryVerdict = "পাবলিক থেকে আমানত বা ডিপোজিট সংগ্রহের কোনো আর্থিক প্রতিষ্ঠান (NBFI) লাইসেন্স নেই।",
+            RegulatoryVerdict = "No NBFI or Bangladesh Bank license to collect public deposits.",
             CashflowAndLockInScore = 30,
-            CashflowVerdict = "ব্যক্তিগত সিকিউরিটি চেক আইনিভাবে সুরক্ষার মিথ্যা আশ্বাস দেয়; কোম্পানি দেউলিয়া হলে এনআই অ্যাক্ট ১৩৮ ধারার মামলা বছরের পর বছর ঝুলে থাকে।",
+            CashflowVerdict = "Personal security cheques provide weak legal protection if the entity defaults.",
             ShariahComplianceScore = 5,
-            ShariahVerdict = "মূলধনের ওপর নির্দিষ্ট অংকের মাসিক প্রফিট প্রতিশ্রুতি শরিয়াহতে সরাসরি হারাম (Riba al-Qardh)।",
+            ShariahVerdict = "Fixed guaranteed profit on capital violates Shariah.",
             RedFlagsJson = JsonSerializer.Serialize(new[]
             {
-                "বার্ষিক ৪৮% থেকে ৭২% অস্বাভাবিক মুনাফা প্রতিশ্রুতি",
-                "পাবলিক ডিপোজিটের বিপরীতে ব্যক্তিগত সিকিউরিটি চেকের অবৈধ ব্যবহার",
-                "আমদানি পণ্যের কাস্টমস বিল অব এন্ট্রি বা অডিট স্টেটমেন্ট অনুপস্থিত",
-                "ফিক্সড পারসেন্টেজ মাসিক রিটার্ন ইসলামিক মুদারাবা নীতির সম্পূর্ণ লঙ্ঘন"
+                "Unsustainable 48%-72% annual profit promise",
+                "Security cheques used for unregulated deposits",
+                "No audited customs or financial statements"
             }),
-            VerifiedClaimsJson = JsonSerializer.Serialize(new[]
-            {
-                "বনশ্রীতে অফিস ও পারিবারিক ঠিকানার ভৌগোলিক উল্লেখ রয়েছে।"
-            }),
-            RecommendationSummary = "⚠️ উচ্চ পনজি ঝুঁকি (High Ponzi Risk): ফিক্সড মাসিক লাভের আশ্বাস দিয়ে ট্রেডিংয়ে আমানত সংগ্রহ একটি ক্লাসিক ট্র্যাপ।",
-            ActionPlan = "১. ফিক্সড প্রফিট চুক্তিতে কোনো মূলধন বিনিয়োগ করবেন না।\n২. প্রকৃত ব্যবসার ব্যালেন্স শিট ও বিগত ২ বছরের কাস্টমস ট্যাক্স চালান যাচাই না করে এগিয়ে যাওয়া নিষিদ্ধ।",
+            VerifiedClaimsJson = JsonSerializer.Serialize(new[] { "Physical office address listed in Banasree, Dhaka" }),
+            RecommendationSummary = "High Ponzi Risk: Avoid fixed-profit trading deposit schemes.",
+            ActionPlan = "1. Do not enter fixed-return agreements.\n2. Require audited financials before any partnership.",
             AuditedAt = now.AddDays(-2)
         };
 
-        // 3. তাকওয়া এগ্রো ফার্ম (Taqwa Agro Farm)
+        // 3. Taqwa Agro Farm
         var lead3Id = Guid.Parse("11111111-1111-1111-1111-111111111103");
         var lead3 = new InvestmentLead
         {
             Id = lead3Id,
-            CompanyName = "তাকওয়া এগ্রো ফার্ম",
+            CompanyName = "Taqwa Agro Farm",
             Industry = "Agro & Livestock",
-            OfferSummary = "গরু মোটাতাজাকরণ ও ডেইরি প্রকল্পে ১০,০০০ টাকার ১৫০ শেয়ার ক্রাউডফান্ডিং। প্রজেক্ট লাভের ৫০% বণ্টন।",
-            RawText = "তাকওয়া এগ্রো ফার্ম: মাত্র ১০,০০০ টাকা শেয়ার মূল্য। লক্ষ্য: ১৫০ শেয়ার পূর্ণ হলেই শুরু হবে মেগা প্রজেক্ট। লভ্যাংশ: মোট লাভের ৫০% বিনিয়োগকারীদের দেওয়া হবে। ১ম লভ্যাংশ ৬ মাস পর, পরে প্রতি ৩ মাস পর পর। ১৫০/৩০০ টাকার স্ট্যাম্পে চুক্তিপত্র। ফার্ম: মেদেহীবাগ, সাতক্ষীরা ও খলশী, ডুমুরিয়া, খুলনা। যোগাযোগ: +880 1793-483837",
+            OfferSummary = "Cattle & dairy crowdfunding with BDT 10,000 shares (150 shares) and 50% profit share.",
+            RawText = "Taqwa Agro Farm: BDT 10,000 per share (150 shares). 50% profit distribution. First payout after 6 months, then quarterly. Farm: Satkhira & Khulna. Contact: +880 1793-483837",
             SourceChannel = "WhatsApp",
             ContactInfo = "+880 1793-483837",
-            Location = "ডুমুরিয়া, খুলনা ও সাতক্ষীরা সদর",
+            Location = "Dumuria, Khulna & Satkhira",
             MinimumInvestment = 10000m,
             PromisedMonthlyReturnPercent = 3.5m,
-            PayoutFrequency = "প্রথম কিস্তি ৬ মাস পর, পরবর্তীতে ৩ মাস অন্তর",
-            LockInPeriod = "২ বছর",
-            OfferedSecurity = "১৫০/৩০০ টাকার স্ট্যাম্প চুক্তি",
+            PayoutFrequency = "Quarterly (after 6 months)",
+            LockInPeriod = "2 Years",
+            OfferedSecurity = "Stamp Agreement",
             TrustScore = 38,
             RiskLevel = "HIGH",
             ShariahStatus = "DOUBTFUL",
@@ -182,46 +143,42 @@ Micro Capital নামক প্রতিষ্ঠানটি Google Play Stor
             Id = Guid.NewGuid(),
             InvestmentLeadId = lead3Id,
             FinancialSanityScore = 48,
-            FinancialSanityVerdict = "লাভের ৫০% বণ্টনের কথা বলা হলেও ক্যাটল ফার্মিংয়ে খাদ্যের চড়া দাম ও রোগবালাইয়ের কারণে ৩.৫% মাসিক গড় রিটার্ন টেকসই নয়।",
+            FinancialSanityVerdict = "Feed cost volatility and livestock disease risk make 3.5% monthly return uncertain.",
             RegulatoryComplianceScore = 30,
-            RegulatoryVerdict = "পাবলিক থেকে ক্রাউডফান্ডিং শেয়ার বিক্রির বৈধ বিএসইসি অনুমোদন বা যৌথ মূলধন কোম্পানির শেয়ার রেজিস্ট্রেশন নেই।",
+            RegulatoryVerdict = "No BSEC authorization for public crowdfunding shares.",
             CashflowAndLockInScore = 35,
-            CashflowVerdict = "প্রথম লভ্যাংশের জন্য ৬ মাস অপেক্ষা এবং ২ বছরের দীর্ঘ লক-ইন মূলধনকে চরম ঝুঁকিতে ফেলে।",
+            CashflowVerdict = "6-month initial payout delay and 2-year lock-in increase capital risk.",
             ShariahComplianceScore = 42,
-            ShariahVerdict = "অনুপাতে লাভের কথা বললেও লোকসান হলে মূলধন ফেরত বা অবমূল্যায়নের হিসাব পদ্ধতি অস্বচ্ছ।",
+            ShariahVerdict = "Loss-accounting and asset depreciation terms are unclear.",
             RedFlagsJson = JsonSerializer.Serialize(new[]
             {
-                "১৫০ শেয়ারের অননুমোদিত পাবলিক ক্রাউডফান্ডিং পুল",
-                "প্রথম লভ্যাংশ পেতে ৬ মাসের লম্বা গ্যাপ",
-                "গবাদিপশুর মৃত্যু বা রোগব্যাধিতে কোনো প্রাতিষ্ঠানিক বীমা কাভারেজ নেই",
-                "৩০০ টাকার স্ট্যাম্পে দেওয়ানি মামলায় টাকা উদ্ধারের সুযোগ নেই বললেই চলে"
+                "Unregulated 150-share public crowdfunding pool",
+                "6-month delay before first payout",
+                "No livestock insurance coverage"
             }),
-            VerifiedClaimsJson = JsonSerializer.Serialize(new[]
-            {
-                "খুলনা ও সাতক্ষীরায় বাস্তবিক ফার্ম ও ঠিকানার ভৌগোলিক অস্তিত্ব রয়েছে।"
-            }),
-            RecommendationSummary = "⚠️ উচ্চ পরিচালনা ও মূলধন ঝুঁকি (High Operational Risk): ব্যক্তিগত বা বোনের ক্ষুদ্র সঞ্চয় এই ধরনের অনিবন্ধিত পশু খামারে বিনিয়োগ করা অনুচিত।",
-            ActionPlan = "১. বোনের কষ্টার্জিত টাকা কোনো ক্রাউডফান্ডেড গবাদিপশু প্রকল্পে দেবেন না।\n২. সরাসরি তত্ত্বাবধান ছাড়া দূরের জেলায় এগ্রো বিনিয়োগ সম্পূর্ণ পরিহার করুন।",
+            VerifiedClaimsJson = JsonSerializer.Serialize(new[] { "Farm locations listed in Khulna and Satkhira" }),
+            RecommendationSummary = "High Operational Risk: Avoid unregistered remote livestock crowdfunding.",
+            ActionPlan = "1. Avoid unverified remote agro pools.\n2. Invest only in licensed or directly supervised ventures.",
             AuditedAt = now.AddDays(-3)
         };
 
-        // 4. ৩১৩ প্রোপার্টিজ (রুজি-রোজগার প্রজেক্ট)
+        // 4. 313 Properties Ltd
         var lead4Id = Guid.Parse("11111111-1111-1111-1111-111111111104");
         var lead4 = new InvestmentLead
         {
             Id = lead4Id,
-            CompanyName = "৩১৩ প্রোপার্টিজ লিমিটেড",
-            Industry = "Multi-business Agro/Frozen/Transport Pool",
-            OfferSummary = "মুফতী হাবিবুর রহমান মিছবাহ'র 'রুজি-রোজগার' প্রজেক্ট: সর্বনিম্ন ১ লাখ টাকা বিনিয়োগ, ত্রৈমাসিক লভ্যাংশ বণ্টন।",
-            RawText = "৩১৩ প্রোপার্টিজ লিমিটেড Gov Reg: C-162267. রুজি-রোজগার প্রজেক্ট: সর্বনিম্ন ১ লক্ষ টাকা। লভ্যাংশ: ৫০% বিনিয়োগকারী, ৪০% ম্যানেজমেন্ট, ১০% সমাজসেবা। ৩ বছর আগে রিফান্ডে ১০% সার্ভিস চার্জ। ধারা ৯: পরপর ৪ কিস্তি লোকসানে মূলধন ৯০% নামলে বিনিয়োগকারীরা ভর্তুকি দিয়ে মূলধন ১০০% করতে হবে। ধারা ১৯-২০: চেয়ারম্যানের ওয়ারিশগণ দায়িত্ব পালন করবেন। হেড অফিস: যাত্রাবাড়ি বড় মাদরাসা মার্কেট, ঢাকা।",
+            CompanyName = "313 Properties Ltd",
+            Industry = "Multi-business Agro/Transport Pool",
+            OfferSummary = "Minimum BDT 100,000 investment with quarterly dividends and 3-year lock-in.",
+            RawText = "313 Properties Ltd (Reg: C-162267). Minimum BDT 100,000. 50% investor, 40% management, 10% charity. 10% early exit fee before 3 years. Clause 9: investor subsidy required if capital drops below 90%. Office: Jatrabari, Dhaka.",
             SourceChannel = "WhatsApp",
             ContactInfo = "01785-654313 / 096-13660-313",
-            Location = "যাত্রাবাড়ি বড় মাদরাসা মার্কেট, যাত্রাবাড়ি, ঢাকা",
+            Location = "Jatrabari, Dhaka",
             MinimumInvestment = 100000m,
             PromisedMonthlyReturnPercent = 2.8m,
-            PayoutFrequency = "ত্রৈমাসিক (প্রথম লভ্যাংশ ৬ মাস পর)",
-            LockInPeriod = "৩ বছর",
-            OfferedSecurity = "চেয়ারম্যানের সীল-স্বাক্ষরিত ইনভয়েস ও মানি রিসিপ্ট",
+            PayoutFrequency = "Quarterly (first payout after 6 months)",
+            LockInPeriod = "3 Years",
+            OfferedSecurity = "Signed Invoice & Receipt",
             TrustScore = 32,
             RiskLevel = "HIGH",
             ShariahStatus = "DOUBTFUL",
@@ -233,47 +190,46 @@ Micro Capital নামক প্রতিষ্ঠানটি Google Play Stor
             Id = Guid.NewGuid(),
             InvestmentLeadId = lead4Id,
             FinancialSanityScore = 55,
-            FinancialSanityVerdict = "ত্রৈমাসিক ব্যবসায়িক রোলিংয়ের দাবি থাকলেও নির্দিষ্ট ব্যবসায়িক প্রতিষ্ঠান ছাড়া ব্ল্যাঙ্কেট ফান্ড রোলিং নিয়ন্ত্রণহীন।",
+            FinancialSanityVerdict = "Unrestricted multi-business capital rolling lacks dedicated project accounting.",
             RegulatoryComplianceScore = 45,
-            RegulatoryVerdict = "RJSC রেজিস্ট্রেশন (C-162267) রয়েছে, তবে আনরেগুলেটেড পাবলিক আমানত নেওয়ার অধিকার সীমিত দায় কোম্পানির নেই।",
+            RegulatoryVerdict = "RJSC registration (C-162267) exists, but private limited companies cannot solicit public deposits.",
             CashflowAndLockInScore = 15,
-            CashflowVerdict = "চুক্তিপত্রের ধারা ৯ অনুযায়ী ক্ষতি হলে বিনিয়োগকারীকে নিজ পকেট থেকে ভর্তুকি দিতে হবে; ধারা ১২ অনুযায়ী ৩ বছর লক-ইন ও ১০% কর্তন।",
+            CashflowVerdict = "Clause 9 forces investors to subsidize losses; Clause 12 imposes a 3-year lock-in with 10% exit penalty.",
             ShariahComplianceScore = 20,
-            ShariahVerdict = "বাইয়ে মুদারাবার নাম ব্যবহার করলেও লোকসানে মূলধন রক্ষার দায়িত্ব বিনিয়োগকারীর ওপর এককভাবে চাপানো শরিয়াহর পরিপন্থী।",
+            ShariahVerdict = "Forcing investors to top up capital on losses violates Mudarabah principles.",
             RedFlagsJson = JsonSerializer.Serialize(new[]
             {
-                "ধারা ৯ (ভর্তুকি ফাঁদ): লোকসানে মূলধন ৯০% এর নিচে নামলে বিনিয়োগকারীকে নিজ পকেট থেকে ভর্তুকি দিয়ে ১০০% করতে হবে",
-                "ধারা ১২ ও ১৩: ৩ বছরের বাধ্যতামূলক লক-ইন এবং আগাম উত্তোলনে ১০% জরিমানা কর্তন",
-                "ধারা ১৯ ও ২০: পরিচালনা কঠোরভাবে পারিবারিক ওয়ারিশদের ওপর অর্পিত; বিনিয়োগকারীদের ভোটাধিকার নেই",
-                "ধর্মীয় ব্যক্তিত্ব ও আস্থার ওপর অতিরিক্ত নির্ভরতা, যা প্রাতিষ্ঠানিক জবাবদিহিতার ঘাটতি ঢাকতে ব্যবহৃত হয়"
+                "Clause 9: Investors must subsidize losses below 90% capital",
+                "Clause 12: 3-year mandatory lock-in with 10% exit penalty",
+                "No investor voting or audit governance rights"
             }),
             VerifiedClaimsJson = JsonSerializer.Serialize(new[]
             {
-                "আরজেএসসি রেজিস্ট্রেশন (C-162267) বিদ্যমান",
-                "যাত্রাবাড়িতে দৃশ্যমান ফিজিক্যাল অফিস রয়েছে"
+                "RJSC registration C-162267",
+                "Physical office in Jatrabari, Dhaka"
             }),
-            RecommendationSummary = "⚠️ মারাত্মক আইনি ও চুক্তিভিত্তিক ফাঁদ (Contractual Penalty Trap): ধারা ৯ ও ১২ এর মতো মারাত্মক ক্ষতিকর ক্লজ মেনে বিনিয়োগ করা আত্মঘাতী।",
-            ActionPlan = "১. ধারা ৯ ও ধারা ১২ সংবলিত কোনো এগ্রিমেন্টে স্বাক্ষর করবেন না।\n২. যেখানে লোকসানের ভর্তুকি বিনিয়োগকারীকে দিতে হয় সেখানে কোনো ক্যাপিটাল নিরাপদ নয়।",
+            RecommendationSummary = "Contractual Trap: Clauses 9 and 12 expose investors to severe downside.",
+            ActionPlan = "1. Do not sign agreements containing loss-subsidy clauses.\n2. Avoid 3-year locked private pools.",
             AuditedAt = now.AddDays(-4)
         };
 
-        // 5. হাটবাজার অনলাইন (Haatbazar Online)
+        // 5. Haatbazar Online
         var lead5Id = Guid.Parse("11111111-1111-1111-1111-111111111105");
         var lead5 = new InvestmentLead
         {
             Id = lead5Id,
-            CompanyName = "হাটবাজার অনলাইন",
+            CompanyName = "Haatbazar Online",
             Industry = "Agro & Livestock",
-            OfferSummary = "১০০ বিঘা এগ্রো প্রজেক্টে মাত্র ১০,০০০ টাকায় মাসিক ৮০০ টাকা+ নিশ্চিত হালাল প্যাসিভ ইনকাম।",
-            RawText = "মাত্র ১০,০০০ টাকা দিয়েই শুরু করা যায় এবং মাসিক হালাল আয় ৮০০ টাকা+ পাওয়া যায়। শতভাগ সেইফ নিজেস্ব ১০০ বিঘা জমির বৃহৎ এগ্রো প্রজেক্টে পার্টনার নিচ্ছি, যেখানে অংশীদার হয়ে আপনি মাসিক ৮০০ থেকে ৩৫,০০০ টাকা প্যাসিভ ইনকাম করতে পারবেন। অফিস: গুলশান, ঢাকা। যোগাযোগ: +880 1858-577771",
+            OfferSummary = "BDT 800+ monthly guaranteed passive income on BDT 10,000 investment (8%/month).",
+            RawText = "Start with BDT 10,000 for BDT 800+ monthly guaranteed halal passive income on our 100-bigha agro project. Office: Gulshan, Dhaka. Contact: +880 1858-577771",
             SourceChannel = "WhatsApp",
             ContactInfo = "+880 1858-577771",
-            Location = "গুলশান, ঢাকা",
+            Location = "Gulshan, Dhaka",
             MinimumInvestment = 10000m,
             PromisedMonthlyReturnPercent = 8.0m,
-            PayoutFrequency = "মাসিক",
-            LockInPeriod = "অনির্ধারিত",
-            OfferedSecurity = "অফিস ভিজিট সুবিধা",
+            PayoutFrequency = "Monthly",
+            LockInPeriod = "Unspecified",
+            OfferedSecurity = "Office Visit",
             TrustScore = 6,
             RiskLevel = "SCAM",
             ShariahStatus = "NON_COMPLIANT",
@@ -285,42 +241,42 @@ Micro Capital নামক প্রতিষ্ঠানটি Google Play Stor
             Id = Guid.NewGuid(),
             InvestmentLeadId = lead5Id,
             FinancialSanityScore = 3,
-            FinancialSanityVerdict = "১০,০০০ টাকায় মাসিক ৮০০ টাকা মানে বার্ষিক ৯৬% নিশ্চিত রিটার্ন! কৃষি বা পোল্ট্রিতে এ ধরনের মুনাফা রূপকথার গল্প ও প্রতারণা।",
+            FinancialSanityVerdict = "BDT 800/month on BDT 10,000 equals 96% annual guaranteed return, which is unsustainable.",
             RegulatoryComplianceScore = 10,
-            RegulatoryVerdict = "১০০ বিঘা জমির মালিকানার কোনো ভূমি রেকর্ড বা আরজেএসসি সার্টিফাইড ব্যালেন্স শিট বিজ্ঞাপনে নেই।",
+            RegulatoryVerdict = "No verified land records or audited financials provided.",
             CashflowAndLockInScore = 12,
-            CashflowVerdict = "নতুন গ্রাহকের ১০,০০০ টাকা দিয়ে পুরোনো গ্রাহককে ৮০০ টাকা দেওয়ার ক্লাসিক পনজি রোটেশন।",
+            CashflowVerdict = "Classic Ponzi payout rotation using incoming deposits.",
             ShariahComplianceScore = 0,
-            ShariahVerdict = "আমানতের ওপর নিশ্চিত ফিক্সড মাসিক মুনাফা ইসলামি শরিয়াহতে সুস্পষ্ট হারাম সুদ।",
+            ShariahVerdict = "Fixed guaranteed monthly profit constitutes Riba.",
             RedFlagsJson = JsonSerializer.Serialize(new[]
             {
-                "বার্ষিক ৯৬% অবিশ্বাস্য রিটার্ন যা নিশ্চিত পনজি স্কিম",
-                "অপরিচিত হোয়াটসঅ্যাপ নম্বরে আগ্রাসী কোল্ড-মেসেজিং",
-                "১০০ বিঘা জমির দাবির সমর্থনে কোনো সিএস/আরএস খতিয়ান বা লিগ্যাল দলিল নেই"
+                "96% annualized guaranteed return",
+                "Unsolicited WhatsApp marketing",
+                "No verifiable land deeds or audited records"
             }),
             VerifiedClaimsJson = JsonSerializer.Serialize(Array.Empty<string>()),
-            RecommendationSummary = "🚨 নিশ্চিত পনজি স্কিম (Severe Ponzi Alert): ৮% মাসিক রিটার্ন কোনো ব্যবসা দিতে পারে না। অবিলম্বে এড়িয়ে চলুন।",
-            ActionPlan = "১. হোয়াটসঅ্যাপে অবিলম্বে ব্লক ও রিপোর্ট করুন।\n২. কোনো ব্যাংকিং বা মোবাইল অ্যাকাউন্টে টাকা পাঠাবেন না।",
+            RecommendationSummary = "Severe Ponzi Alert: 8% monthly return is unsustainable. Avoid immediately.",
+            ActionPlan = "1. Block the sender.\n2. Do not transfer any funds.",
             AuditedAt = now.AddDays(-5)
         };
 
-        // 6. Benchmark Halal Garment Production Unit (The Finox 10-Year Wealth Blueprint Model)
+        // 6. Benchmark Halal Garment Production Unit
         var lead6Id = Guid.Parse("11111111-1111-1111-1111-111111111106");
         var lead6 = new InvestmentLead
         {
             Id = lead6Id,
-            CompanyName = "স্মার্ট টেক্সটাইল অ্যান্ড অ্যাপারেলস পার্টনারশিপ (বেঞ্চমার্ক মডেল)",
+            CompanyName = "Smart Textiles & Apparels Partnership (Benchmark)",
             Industry = "Garments & Textiles",
-            OfferSummary = "রপ্তানিমুখী ও লোকাল নিটওয়্যার সাব-কন্ট্রাক্ট উৎপাদন ইউনিটে সরাসরি মেশিনারি ও ওয়ার্কিং ক্যাপিটাল অংশীদারিত্ব।",
-            RawText = "ফিজিক্যাল গার্মেন্ট ম্যানুফ্যাকচারিং পার্টনারশিপ: আরজেএসসি নিবন্ধিত প্রাইভেট লিমিটেড ফ্যাক্টরি। ন্যূনতম ইউনিট: ৫,০০,০০০ টাকা। সরাসরি এলসি ও বায়ার ওয়ার্ডার বুকিং ভিত্তিক প্রকৃত মুনাফা বণ্টন। মাসিক গড় ২.২% - ২.৮% বাস্তবসম্মত রিটার্ন। ১০০% হালাল মুশারাকা চুক্তিপত্র, যৌথ ব্যাংক অ্যাকাউন্ট পরিচালনা এবং ত্রৈমাসিক চার্টার্ড অ্যাকাউন্ট্যান্ট (CA) অডিট রিপোর্ট প্রদান। ঠিকানা: কোনাবাড়ী, গাজীপুর।",
+            OfferSummary = "Direct machinery & working capital partnership in an export-oriented knitwear unit.",
+            RawText = "Physical Garment Manufacturing Partnership: RJSC-registered factory. Min unit: BDT 500,000. Profit sharing based on buyer LC orders (2.2%-2.8% avg monthly return). Musharakah deed, joint bank account, quarterly CA audit. Location: Konabari, Gazipur.",
             SourceChannel = "Offline",
-            ContactInfo = "ফ্যাক্টরি ভিজিট ও রেজিস্টার্ড লিগ্যাল অ্যাডভাইজার",
-            Location = "কোনাবাড়ী শিল্প এলাকা, গাজীপুর",
+            ContactInfo = "Factory Visit & Legal Advisor",
+            Location = "Konabari Industrial Area, Gazipur",
             MinimumInvestment = 500000m,
             PromisedMonthlyReturnPercent = 2.5m,
-            PayoutFrequency = "বাস্তব শিপমেন্ট অনুযায়ী মাসিক/ত্রৈমাসিক",
-            LockInPeriod = "২ বছর (৬ মাসের নোটিশে মেশিনারি অবচয় বাদ দিয়ে ক্যাপিটাল এক্সিট)",
-            OfferedSecurity = "আরজেএসসি শেয়ার ট্রান্সফার, পার্টনারশিপ ডিড ও জয়েন্ট ব্যাংক অ্যাকাউন্ট",
+            PayoutFrequency = "Monthly / Quarterly per shipment",
+            LockInPeriod = "2 Years (6-month exit notice)",
+            OfferedSecurity = "RJSC Share Transfer & Joint Bank Account",
             TrustScore = 92,
             RiskLevel = "LOW",
             ShariahStatus = "COMPLIANT",
@@ -332,23 +288,23 @@ Micro Capital নামক প্রতিষ্ঠানটি Google Play Stor
             Id = Guid.NewGuid(),
             InvestmentLeadId = lead6Id,
             FinancialSanityScore = 94,
-            FinancialSanityVerdict = "মাসিক ২.২% - ২.৮% (বার্ষিক ২৬-৩৩%) নিট রিটার্ন কার্যকর রপ্তানি ও স্থানীয় নিটওয়্যার উৎপাদনে সম্পূর্ণ বাস্তবসম্মত ও টেকসই।",
+            FinancialSanityVerdict = "2.2%-2.8% monthly (26%-33% annual) net return aligns with export knitwear margins.",
             RegulatoryComplianceScore = 90,
-            RegulatoryVerdict = "আরজেএসসি ইনকর্পোরেশন, বিজিএমইএ/বিকেএমইএ মেম্বারশিপ এবং বৈধ ফায়ার ও ট্রেড লাইসেন্স সম্বলিত।",
+            RegulatoryVerdict = "RJSC incorporated, BGMEA/BKMEA listed, valid fire and trade licenses.",
             CashflowAndLockInScore = 88,
-            CashflowVerdict = "বায়ার পেমেন্ট ও ব্যাক-টু-ব্যাক এলসি সংশ্লিষ্ট স্পষ্ট ক্যাশফ্লো সাইকেল। ৬ মাসের প্রজ্ঞাপনে ক্যাপিটাল উইথড্রল নিয়মসম্মত।",
+            CashflowVerdict = "Clear LC-backed buyer payment cycle with structured 6-month exit notice.",
             ShariahComplianceScore = 96,
-            ShariahVerdict = "প্রকৃত লাভ-ক্ষতি অংশীদারিত্বভিত্তিক শতভাগ বিশুদ্ধ ইসলামি মুশারাকা (Musharakah) নীতি অনুসরণ করে।",
+            ShariahVerdict = "Follows audited Musharakah profit-and-loss sharing principles.",
             RedFlagsJson = JsonSerializer.Serialize(Array.Empty<string>()),
             VerifiedClaimsJson = JsonSerializer.Serialize(new[]
             {
-                "আরজেএসসি নিবন্ধিত ও বিজিএমইএ তালিকাভুক্ত ফ্যাক্টরি",
-                "বাস্তব ওয়ার্ক অর্ডার ও এলসি (Letter of Credit) ভিত্তিক উৎপাদন",
-                "ইসলামিক মুশারাকা নীতি অনুযায়ী অডিটেড লাভ-লোকসান বণ্টন",
-                "যৌথ ব্যাংক অ্যাকাউন্টে স্বচ্ছ লেনদেন"
+                "RJSC registered and BGMEA listed factory",
+                "Real LC and buyer work-order production",
+                "Audited Musharakah profit/loss distribution",
+                "Joint corporate bank account transparency"
             }),
-            RecommendationSummary = "🟢 গোল্ড স্ট্যান্ডার্ড মডেল (Gold Standard Model): ফিনক্স ১০-বছরের ওয়েলথ ব্লুপ্রিন্ট ও ৭ কোটি টাকা লক্ষ্যের জন্য আদর্শ বাস্তব উৎপাদনশীল বিনিয়োগ কাঠামো।",
-            ActionPlan = "১. গাজীপুর ফ্যাক্টরি সরাসরি পরিদর্শন করে উৎপাদন লাইন ও লেবার কমপ্লায়েন্স যাচাই করুন।\n২. আইনজীবী দিয়ে ৩০০ টাকার স্ট্যাম্পে পার্টনারশিপ ডিড সম্পাদন করে কোম্পানি আরজেএসসি ফর্মে নাম অন্তর্ভুক্ত করুন।",
+            RecommendationSummary = "Gold Standard Benchmark: Sustainable real-economy manufacturing partnership.",
+            ActionPlan = "1. Inspect the Gazipur factory floor and active orders.\n2. Execute registered RJSC partnership deed.",
             AuditedAt = now.AddDays(-6)
         };
 

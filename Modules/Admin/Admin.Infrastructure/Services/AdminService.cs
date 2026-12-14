@@ -101,17 +101,17 @@ public class AdminService : IAdminService
             {
                 var timeDiff = DateTime.UtcNow - l.Timestamp;
                 string timeAgo = timeDiff.TotalMinutes < 60
-                    ? $"{(int)timeDiff.TotalMinutes} মিনিট আগে"
+                    ? $"{(int)timeDiff.TotalMinutes}m ago"
                     : timeDiff.TotalHours < 24
-                        ? $"{(int)timeDiff.TotalHours} ঘণ্টা আগে"
-                        : $"{(int)timeDiff.TotalDays} দিন আগে";
+                        ? $"{(int)timeDiff.TotalHours}h ago"
+                        : $"{(int)timeDiff.TotalDays}d ago";
 
                 activities.Add(new RecentActivityDto
                 {
                     Id = l.Id.ToString(),
-                    User = string.IsNullOrWhiteSpace(l.Username) ? "অ্যাডমিন" : l.Username,
+                    User = string.IsNullOrWhiteSpace(l.Username) ? "Admin" : l.Username,
                     Action = l.Action,
-                    Summary = $"{l.Username ?? "অ্যাডমিন"} {l.Resource} {l.Action.ToLower()} করেছেন: {l.Details ?? ""}".Trim(),
+                    Summary = $"{l.Username ?? "Admin"} {l.Action.ToLower()}d {l.Resource}: {l.Details ?? ""}".Trim(),
                     TimeAgo = timeAgo,
                     Timestamp = l.Timestamp
                 });
@@ -122,19 +122,19 @@ public class AdminService : IAdminService
             activities.Add(new RecentActivityDto
             {
                 Id = Guid.NewGuid().ToString(),
-                User = "রহিম চৌধুরী",
+                User = "Rahim Chowdhury",
                 Action = "UPDATE_RULE",
-                Summary = "রহিম সঞ্চয়পত্রের পারিবারিক মুনাফা হার বদলেছেন",
-                TimeAgo = "২ ঘণ্টা আগে",
+                Summary = "Rahim updated Paribar Sanchayapatra profit rate",
+                TimeAgo = "2h ago",
                 Timestamp = DateTime.UtcNow.AddHours(-2)
             });
             activities.Add(new RecentActivityDto
             {
                 Id = Guid.NewGuid().ToString(),
-                User = "করিম আহমেদ",
+                User = "Karim Ahmed",
                 Action = "VERIFY_SCAM",
-                Summary = "করিম একটি ভুয়া ফরেক্স ক্যাম্পেইন 'উচ্চ ঝুঁকি' হিসেবে চিহ্নিত করেছেন",
-                TimeAgo = "৪ ঘণ্টা আগে",
+                Summary = "Karim flagged a suspicious forex campaign as High Risk",
+                TimeAgo = "4h ago",
                 Timestamp = DateTime.UtcNow.AddHours(-4)
             });
             activities.Add(new RecentActivityDto
@@ -142,8 +142,8 @@ public class AdminService : IAdminService
                 Id = Guid.NewGuid().ToString(),
                 User = "System Daemon",
                 Action = "TOUCH_FRESHNESS",
-                Summary = "বাংলাদেশ ব্যাংক SMART হার হালনাগাদ যাচাই সম্পন্ন",
-                TimeAgo = "৬ ঘণ্টা আগে",
+                Summary = "Bangladesh Bank SMART rate update verified",
+                TimeAgo = "6h ago",
                 Timestamp = DateTime.UtcNow.AddHours(-6)
             });
         }

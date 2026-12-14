@@ -234,22 +234,22 @@ Return ONLY valid JSON matching this schema:
   ""overallTrustScore"": 15,
   ""riskLevel"": ""SCAM"", // LOW | MODERATE | HIGH | SCAM
   ""shariahStatus"": ""NON_COMPLIANT"", // COMPLIANT | DOUBTFUL | NON_COMPLIANT
-  ""executiveSummary"": ""Brief Bengali summary of the offer and its legitimacy"",
+  ""executiveSummary"": ""Brief English summary of the offer and its legitimacy"",
   ""payoutFrequency"": ""Monthly / Quarterly / End of Term"",
   ""lockInPeriod"": ""e.g. 1 Year / 6 Months"",
   ""offeredSecurity"": ""e.g. Security Cheque, Stamp, None"",
   ""financialSanityScore"": 10,
-  ""financialSanityVerdict"": ""Bengali verdict on ROI math"",
+  ""financialSanityVerdict"": ""Concise verdict on ROI math in English"",
   ""regulatoryComplianceScore"": 20,
-  ""regulatoryVerdict"": ""Bengali verdict on RJSC/BSEC legal registration"",
+  ""regulatoryVerdict"": ""Concise verdict on RJSC/BSEC legal registration in English"",
   ""cashflowAndLockInScore"": 25,
-  ""cashflowVerdict"": ""Bengali verdict on lock-in and withdrawal terms"",
+  ""cashflowVerdict"": ""Concise verdict on lock-in and withdrawal terms in English"",
   ""shariahComplianceScore"": 0,
-  ""shariahVerdict"": ""Bengali verdict on Shariah compliance (Riba vs Mudarabah)"",
-  ""redFlags"": [""Red flag 1 in Bengali"", ""Red flag 2 in Bengali""],
-  ""verifiedClaims"": [""Verified point 1 in Bengali""],
-  ""recommendationSummary"": ""Final recommendation in Bengali"",
-  ""actionPlan"": ""Concrete next steps in Bengali""
+  ""shariahVerdict"": ""Concise verdict on Shariah compliance (Riba vs Mudarabah) in English"",
+  ""redFlags"": [""Red flag 1"", ""Red flag 2""],
+  ""verifiedClaims"": [""Verified point 1""],
+  ""recommendationSummary"": ""1-line recommendation in English"",
+  ""actionPlan"": ""Concise next steps in English""
 }}";
 
         var url = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={_geminiApiKey}";
@@ -308,91 +308,91 @@ Return ONLY valid JSON matching this schema:
         if (roi >= 10m)
         {
             finScore = 5;
-            finVerdict = $"মাসিক {roi}% মুনাফা (বার্ষিক {roi * 12}%) বাস্তব ব্যবসায় সম্পূর্ণ অসম্ভব এবং ১০০% পনজি স্কিম নির্দেশ করে।";
-            redFlags.Add($"অস্বাভাবিক মাসিক {roi}% রিটার্ন অফার (বার্ষিক {roi * 12}%), যা ফিন্যান্সিয়াল গণিতে কোনো বাস্তব ব্যবসায় টেকসই নয়।");
+            finVerdict = $"Monthly {roi}% return ({roi * 12}% annualized) is unsustainable and indicates a Ponzi scheme.";
+            redFlags.Add($"Unrealistic {roi}% monthly return ({roi * 12}% annualized) cannot be sustained by legitimate operations.");
         }
         else if (roi >= 4.0m)
         {
             finScore = 20;
-            finVerdict = $"মাসিক {roi}% মুনাফা (বার্ষিক {roi * 12}%) অত্যন্ত উচ্চ ঝুঁকির অফার, যা বাণিজ্যিক মার্জিনের সাথে সামঞ্জস্যপূর্ণ নয়।";
-            redFlags.Add($"মাসিক {roi}% গ্যারান্টিড বা নির্দিষ্ট মুনাফার দাবি অত্যন্ত সন্দেহজনক।");
+            finVerdict = $"Monthly {roi}% return ({roi * 12}% annualized) is high risk and inconsistent with commercial margins.";
+            redFlags.Add($"Guaranteed {roi}% monthly profit claim is highly suspicious.");
         }
         else if (roi >= 3.0m)
         {
             finScore = 45;
-            finVerdict = $"মাসিক {roi}% মুনাফা (বার্ষিক {roi * 12}%) কেবল উচ্চ ঝুঁকি ও বিশেষায়িত পোশাক/গার্মেন্টস সরাসরি উৎপাদন অংশীদারিত্বে সম্ভব, ওপেন ক্রাউডফান্ডিংয়ে নয়।";
-            redFlags.Add("অনিয়ন্ত্রিত পাবলিক ফান্ড সংগ্রহের মাধ্যমে ৩% মাসিক রিটার্ন প্রতিশ্রুতি ঝুঁকিপূর্ণ।");
+            finVerdict = $"Monthly {roi}% return ({roi * 12}% annualized) is high risk outside specialized manufacturing partnerships.";
+            redFlags.Add("Promising 3%+ monthly returns via unregulated public funding is risky.");
         }
         else if (roi > 0)
         {
             finScore = 80;
-            finVerdict = $"মাসিক {roi}% রিটার্ন বাস্তব বাণিজ্যিক কার্যক্রমের সাথে সামঞ্জস্যপূর্ণ ও গ্রহণযোগ্য।";
-            verifiedClaims.Add($"প্রস্তাবিত রিটার্ন ({roi}% মাসিক) অর্থনৈতিকভাবে বাস্তবসম্মত।");
+            finVerdict = $"Monthly {roi}% return aligns with realistic commercial benchmarks.";
+            verifiedClaims.Add($"Proposed return ({roi}% monthly) is economically plausible.");
         }
         else
         {
             finScore = 50;
-            finVerdict = "মুনাফার সুনির্দিষ্ট হার বিজ্ঞাপনে উল্লেখ করা হয়নি বা লভ্যাংশ অংশীদারিত্ব ভিত্তিক।";
+            finVerdict = "Specific return rate not stated or based on profit sharing.";
         }
 
         // 2. Regulatory & Legal
         int regScore = 40;
         string regVerdict = string.Empty;
-        bool hasRjsc = textLower.Contains("c-") || textLower.Contains("rjsc") || textLower.Contains("রেজিস্ট্রেশন");
-        bool hasSec = textLower.Contains("bsec") || textLower.Contains("সিকিউরিটিজ");
+        bool hasRjsc = textLower.Contains("c-") || textLower.Contains("rjsc") || textLower.Contains("registration");
+        bool hasSec = textLower.Contains("bsec") || textLower.Contains("securities");
 
         if (hasRjsc)
         {
             regScore = 65;
-            regVerdict = "RJSC রেজিস্ট্রেশন নম্বরের দাবি রয়েছে, তবে পাবলিক ডিপোজিট গ্রহণের লাইসেন্স যাচাই প্রয়োজন।";
-            verifiedClaims.Add("প্রতিষ্ঠানের আরজেএসসি (RJSC) নিবন্ধনের উল্লেখ রয়েছে।");
+            regVerdict = "Claims RJSC registration; public deposit licensing still requires independent verification.";
+            verifiedClaims.Add("References RJSC company registration.");
         }
         else
         {
             regScore = 15;
-            regVerdict = "কোম্পানির কোনো অনুমোদিত আরজেএসসি (RJSC) বা বিএসইসি (BSEC) বৈধ সনদ উল্লেখ নেই।";
-            redFlags.Add("যথাযথ কর্পোরেট লিগ্যাল অস্তিত্ব বা আরজেএসসি সার্টিফিকেশন অনুপস্থিত।");
+            regVerdict = "No valid RJSC or BSEC license referenced.";
+            redFlags.Add("Missing verifiable corporate registration or RJSC/BSEC licensing.");
         }
 
-        if (textLower.Contains("চেক") || textLower.Contains("cheque"))
+        if (textLower.Contains("cheque") || textLower.Contains("check"))
         {
-            redFlags.Add("সিকিউরিটি চেকের মাধ্যমে ডিপোজিট নেওয়ার দাবি ব্যাংক কোম্পানি আইনের পরিপন্থী ও বিরোধ দেখা দিলে জটিল।");
+            redFlags.Add("Using personal security cheques for public deposits does not guarantee recovery.");
         }
 
         if (textLower.Contains("app") && (textLower.Contains("apk") || textLower.Contains("download") || textLower.Contains("play store") || textLower.Contains("flash offer")))
         {
             regScore = Math.Min(regScore, 10);
-            redFlags.Add("অপ্রমাণিত বা নিজস্ব অ্যাপ/ওয়েবভিউ দিয়ে পেমেন্ট ও শেয়ার ক্রয়ের চাপ দেওয়া হচ্ছে, যা ট্র্যাকিং এড়ানোর ফাঁদ।");
+            redFlags.Add("Forces unverified app/WebView downloads to bypass standard banking oversight.");
         }
 
         // 3. Cashflow & Lock-in
         int cashScore = 45;
         string cashVerdict = string.Empty;
-        string lockIn = "১ বছর";
-        string payoutFreq = "মাসিক";
+        string lockIn = "1 Year";
+        string payoutFreq = "Monthly";
 
-        if (textLower.Contains("৬ মাস পর") || textLower.Contains("6 মাস পর") || textLower.Contains("১ম কিস্তি ৬ মাস"))
+        if (textLower.Contains("6 months") || textLower.Contains("6 month"))
         {
             cashScore = 20;
-            cashVerdict = "প্রথম লভ্যাংশ পেতে ৬ মাস বিলম্ব এবং পুঁজি আটকে রাখার শর্ত বিনিয়োগকারীর জন্য মারাত্মক ঝুঁকি।";
-            redFlags.Add("প্রথম লভ্যাংশ প্রদানে ৬ মাসের দীর্ঘ বিলম্ব ক্যাশফ্লো হাইজ্যাকের স্পষ্ট লক্ষণ।");
-            payoutFreq = "প্রথম কিস্তি ৬ মাস পর, পরে ত্রৈমাসিক";
+            cashVerdict = "6-month initial payout delay and capital lock-in create severe liquidity risk.";
+            redFlags.Add("6-month payout delay indicates high cashflow risk.");
+            payoutFreq = "First payout after 6 months, then quarterly";
         }
 
-        if (textLower.Contains("৩ বছর") || textLower.Contains("3 বছর"))
+        if (textLower.Contains("3 years") || textLower.Contains("3 year"))
         {
-            lockIn = "৩ বছর";
-            redFlags.Add("৩ বছরের দীর্ঘ লক-ইন এবং আগাম উত্তোলনে ১০% বা তদূর্ধ্ব সার্ভিস চার্জ কর্তনের ফাঁদ।");
+            lockIn = "3 Years";
+            redFlags.Add("3-year lock-in with 10%+ early withdrawal penalty.");
         }
-        else if (textLower.Contains("১ বছর") || textLower.Contains("1 বছর"))
+        else if (textLower.Contains("1 year"))
         {
-            lockIn = "১ বছর";
+            lockIn = "1 Year";
         }
 
-        if (textLower.Contains("ভর্তুকি") || textLower.Contains("subsidy"))
+        if (textLower.Contains("subsidy"))
         {
             cashScore = Math.Min(cashScore, 10);
-            redFlags.Add("লোকসান হলে বিনিয়োগকারীকে নিজ পকেট থেকে ভর্তুকি দিয়ে মূলধন পূর্ণ করার একতরফা ও বিপজ্জনক ধারা।");
+            redFlags.Add("One-sided clause requiring investors to subsidize losses.");
         }
 
         // 4. Shariah Compliance
@@ -400,24 +400,24 @@ Return ONLY valid JSON matching this schema:
         string shariahVerdict = string.Empty;
         string shariahStatus = "DOUBTFUL";
 
-        bool guaranteesFixed = textLower.Contains("নিশ্চিত লাভ") || textLower.Contains("গ্যারান্টি") || (roi > 3.0m && textLower.Contains("ফিক্সড"));
+        bool guaranteesFixed = textLower.Contains("guaranteed") || (roi > 3.0m && textLower.Contains("fixed"));
         if (guaranteesFixed)
         {
             shariahScore = 0;
-            shariahVerdict = "মূলধনের ওপর নির্দিষ্ট বা গ্যারান্টিড মাসিক মুনাফা ইসলামি শরিয়াহতে সরাসরি 'রিবা' বা সুদ হিসেবে গণ্য।";
+            shariahVerdict = "Fixed guaranteed returns on principal constitute Riba (interest).";
             shariahStatus = "NON_COMPLIANT";
-            redFlags.Add("ইসলামিক পরিভাষা ব্যবহার করলেও নিশ্চিত ফিক্সড রিটার্নের কারণে শরিয়াহ বিরোধী।");
+            redFlags.Add("Fixed guaranteed return violates Shariah profit-and-loss sharing.");
         }
-        else if (textLower.Contains("মুদারাবা") || textLower.Contains("মুশারাকা") || textLower.Contains("অংশীদারিত্ব") || textLower.Contains("হালাল"))
+        else if (textLower.Contains("mudarabah") || textLower.Contains("musharakah") || textLower.Contains("partnership") || textLower.Contains("halal"))
         {
             shariahScore = 55;
-            shariahVerdict = "মুদারাবা বা মুশারাকার দাবি করা হলেও চুক্তিপত্রে ক্ষতিবণ্টন ও অডিটের স্বচ্ছতা নিশ্চিত করা জরুরি।";
+            shariahVerdict = "Claims Mudarabah/Musharakah structure; audit transparency and loss-sharing terms need verification.";
             shariahStatus = "DOUBTFUL";
         }
         else
         {
             shariahScore = 30;
-            shariahVerdict = "শরিয়াহ যাচাইকরণের কোনো আনুষ্ঠানিক শরিয়াহ বোর্ড বা ফতোয়া নেই।";
+            shariahVerdict = "No formal Shariah board certification or fatwa provided.";
             shariahStatus = "DOUBTFUL";
         }
 
@@ -433,25 +433,25 @@ Return ONLY valid JSON matching this schema:
 
         string recSummary = riskLevel switch
         {
-            "SCAM" => $"⚠️ লাল সংকেত (Scam Alert): {companyName} এর অফারে তীব্র পনজি স্কিম ও ক্যাশ ট্র্যাপের উপাদান রয়েছে। কোনোভাবেই অর্থ বিনিয়োগ করবেন না।",
-            "HIGH" => $"⚠️ উচ্চ ঝুঁকি (High Risk): {companyName} এর ব্যবসায়িক ও আইনি সুরক্ষায় গুরুতর ঘাটতি রয়েছে। আর্থিক ক্ষতি এড়াতে বিনিয়োগ স্থগিত রাখুন।",
-            "MODERATE" => $"🟡 পর্যবেক্ষণ প্রয়োজন (Caution): কোম্পানির অফার আংশিক বাস্তবসম্মত হলেও অফিশিয়াল নথিপত্র ও কারখানা ভিজিট ছাড়া চুক্তি করবেন না।",
-            _ => $"🟢 অনুমোদিত (Verified): অফারটি বাস্তবসম্মত ও গ্রহণযোগ্য মানদণ্ড পূরণ করেছে।"
+            "SCAM" => $"Scam Alert: {companyName}'s offer exhibits strong Ponzi and capital-trap indicators. Do not invest.",
+            "HIGH" => $"High Risk: {companyName} lacks regulatory protections and clear financial transparency.",
+            "MODERATE" => "Caution: Verify official documents and operations in person before committing funds.",
+            _ => "Verified: Offer metrics fall within realistic benchmarks."
         };
 
         string actionPlan = riskLevel == "SCAM" || riskLevel == "HIGH"
-            ? "১. কোনো অবস্থাতেই অর্থ বা ব্যাংক ট্রান্সফার করবেন না।\n২. যোগাযোগের জন্য ব্যবহৃত হোয়াটসঅ্যাপ/মেসেঞ্জারে কোনো গোপনীয় তথ্য দেবেন না।\n৩. বিকল্প হিসেবে বাস্তব গার্মেন্ট অংশীদারিত্ব বা সরকারি অনুমোদিত সঞ্চয়পত্র বিবেচনা করুন।"
-            : "১. ট্রেড লাইসেন্স ও আরজেএসসি সার্টিফিকেট সরাসরি পরিদর্শন করুন।\n২. ৩০০ টাকার জুডিশিয়াল স্ট্যাম্পে রেজিস্টার্ড পার্টনারশিপ ডিড সম্পাদন করুন।\n৩. সরাসরি সাইট/ফ্যাক্টরি ভিজিট করে ব্যাংক একাউন্টে ট্রান্সফার করুন।";
+            ? "1. Do not transfer funds.\n2. Do not share sensitive financial credentials.\n3. Consider regulated alternatives or verified partnerships."
+            : "1. Inspect trade license and RJSC registration.\n2. Execute a registered partnership agreement.\n3. Transfer capital only via verified corporate bank accounts.";
 
         return new AuditResult
         {
             OverallTrustScore = overallScore,
             RiskLevel = riskLevel,
             ShariahStatus = shariahStatus,
-            ExecutiveSummary = $"{companyName} এর {industry} সংক্রান্ত বিনিয়োগ অফার। ফিনক্স অডিট স্কোর: {overallScore}/100।",
+            ExecutiveSummary = $"{companyName} ({industry}) — Trust Score: {overallScore}/100.",
             PayoutFrequency = payoutFreq,
             LockInPeriod = lockIn,
-            OfferedSecurity = textLower.Contains("চেক") ? "সিকিউরিটি চেক ও স্ট্যাম্প" : (textLower.Contains("স্ট্যাম্প") ? "স্ট্যাম্প চুক্তি" : "অনির্ধারিত"),
+            OfferedSecurity = textLower.Contains("cheque") ? "Security Cheque & Stamp" : (textLower.Contains("stamp") ? "Stamp Agreement" : "Unspecified"),
             FinancialSanityScore = finScore,
             FinancialSanityVerdict = finVerdict,
             RegulatoryComplianceScore = regScore,
@@ -469,11 +469,11 @@ Return ONLY valid JSON matching this schema:
 
     private static string ExtractCompanyName(string text)
     {
-        var match = Regex.Match(text, @"(?:কোম্পানি|কোম্পানী|প্রতিষ্ঠান|Farm|Group|Capital|Properties|Agro|Trading)\s*:\s*([^\n\r]+)", RegexOptions.IgnoreCase);
+        var match = Regex.Match(text, @"(?:Company|Organization|Farm|Group|Capital|Properties|Agro|Trading)\s*:\s*([^\n\r]+)", RegexOptions.IgnoreCase);
         if (match.Success) return match.Groups[1].Value.Trim();
 
         var firstLine = text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
-        return !string.IsNullOrWhiteSpace(firstLine) && firstLine.Length <= 40 ? firstLine.Trim() : "অজানা ব্যবসায়িক প্রতিষ্ঠান";
+        return !string.IsNullOrWhiteSpace(firstLine) && firstLine.Length <= 40 ? firstLine.Trim() : "Unknown Business Entity";
     }
 
     private static string? ExtractContactInfo(string text)
@@ -484,11 +484,11 @@ Return ONLY valid JSON matching this schema:
 
     private static decimal? ExtractMonthlyRoi(string text)
     {
-        var percentMatch = Regex.Match(text, @"(\d+(?:\.\d+)?)\s*%\s*(?:মাসিক|প্রতি মাসে|লাভ|মুনাফা|ROI)", RegexOptions.IgnoreCase);
+        var percentMatch = Regex.Match(text, @"(\d+(?:\.\d+)?)\s*%\s*(?:monthly|per month|profit|return|roi)", RegexOptions.IgnoreCase);
         if (percentMatch.Success && decimal.TryParse(percentMatch.Groups[1].Value, out var p)) return p;
 
-        var amountMatch = Regex.Match(text, @"(?:শেয়ারে|প্রতি শেয়ারে|মাসিক লাভ|মাসিক প্রফিট)\s*:\s*(?:৳|টাকা)?\s*(\d{1,3}(?:,\d{3})*|\d+)");
-        var shareMatch = Regex.Match(text, @"(?:শেয়ার মূল্য|শেয়ার মূল্য)\s*:\s*(?:৳|টাকা)?\s*(\d{1,3}(?:,\d{3})*|\d+)");
+        var amountMatch = Regex.Match(text, @"(?:monthly profit|monthly return|profit per share)\s*:\s*(?:BDT|Tk)?\s*(\d{1,3}(?:,\d{3})*|\d+)", RegexOptions.IgnoreCase);
+        var shareMatch = Regex.Match(text, @"(?:share price|per share)\s*:\s*(?:BDT|Tk)?\s*(\d{1,3}(?:,\d{3})*|\d+)", RegexOptions.IgnoreCase);
 
         if (amountMatch.Success && shareMatch.Success)
         {
@@ -505,7 +505,7 @@ Return ONLY valid JSON matching this schema:
 
     private static decimal? ExtractMinimumInvestment(string text)
     {
-        var match = Regex.Match(text, @"(?:সর্বনিম্ন|শেয়ার মূল্য|শেয়ার মূল্য|শেয়ার প্রতি|বিনিয়োগ মূল্য)\s*:\s*(?:৳|টাকা)?\s*(\d{1,3}(?:,\d{3})*|\d+)");
+        var match = Regex.Match(text, @"(?:minimum|share price|min investment|investment)\s*:\s*(?:BDT|Tk)?\s*(\d{1,3}(?:,\d{3})*|\d+)", RegexOptions.IgnoreCase);
         if (match.Success)
         {
             var str = match.Groups[1].Value.Replace(",", "");
@@ -517,15 +517,15 @@ Return ONLY valid JSON matching this schema:
     private static string DetectIndustry(string text, string companyName)
     {
         var combined = (text + " " + companyName).ToLowerInvariant();
-        if (combined.Contains("গরু") || combined.Contains("এগ্রো") || combined.Contains("ফার্ম") || combined.Contains("cattle") || combined.Contains("dairy"))
+        if (combined.Contains("agro") || combined.Contains("farm") || combined.Contains("cattle") || combined.Contains("dairy"))
             return "Agro & Livestock";
-        if (combined.Contains("মাছ") || combined.Contains("একুরিয়াম") || combined.Contains("aquarium") || combined.Contains("fish"))
+        if (combined.Contains("aquarium") || combined.Contains("fish") || combined.Contains("aqua"))
             return "Aquaculture & Fish";
-        if (combined.Contains("গার্মেন্ট") || combined.Contains("পোশাক") || combined.Contains("লিবাস") || combined.Contains("textile") || combined.Contains("apparel"))
+        if (combined.Contains("garment") || combined.Contains("textile") || combined.Contains("apparel"))
             return "Garments & Textiles";
-        if (combined.Contains("ইমপোর্ট") || combined.Contains("চায়না") || combined.Contains("ট্রেডিং") || combined.Contains("daraz") || combined.Contains("trading"))
+        if (combined.Contains("import") || combined.Contains("trading") || combined.Contains("daraz") || combined.Contains("ecommerce"))
             return "Import & E-Commerce";
-        if (combined.Contains("প্রোপার্টি") || combined.Contains("ফ্ল্যাট") || combined.Contains("জমি") || combined.Contains("real estate"))
+        if (combined.Contains("property") || combined.Contains("properties") || combined.Contains("real estate"))
             return "Real Estate & Housing";
 
         return "Business Partnership";
@@ -533,7 +533,7 @@ Return ONLY valid JSON matching this schema:
 
     private static string? ExtractLocation(string text)
     {
-        var match = Regex.Match(text, @"(?:ঠিকানা|অফিস|হেড অফিস|লোকেশন)\s*:\s*([^\n\r]+)", RegexOptions.IgnoreCase);
+        var match = Regex.Match(text, @"(?:Address|Office|Head Office|Location)\s*:\s*([^\n\r]+)", RegexOptions.IgnoreCase);
         return match.Success ? match.Groups[1].Value.Trim() : null;
     }
 }
