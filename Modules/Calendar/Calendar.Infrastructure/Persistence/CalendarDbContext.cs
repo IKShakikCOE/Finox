@@ -34,10 +34,9 @@ public class CalendarDbContext : DbContext
                 var parameter = Expression.Parameter(entityType.ClrType, "e");
                 var ownerProperty = Expression.Property(parameter, nameof(IOwnedEntity.OwnerId));
                 var currentOwner = Expression.Property(Expression.Constant(this), nameof(CurrentOwnerId));
-                var isNull = Expression.Equal(ownerProperty, Expression.Constant(null, typeof(Guid?)));
-                
+                var notNull = Expression.NotEqual(ownerProperty, Expression.Constant(null, typeof(Guid?)));
                 var equalsOwner = Expression.Equal(ownerProperty, currentOwner);
-                var body = Expression.OrElse(isNull, equalsOwner);
+                var body = Expression.AndAlso(notNull, equalsOwner);
                 modelBuilder.Entity(entityType.ClrType).HasQueryFilter(Expression.Lambda(body, parameter));
             }
         }

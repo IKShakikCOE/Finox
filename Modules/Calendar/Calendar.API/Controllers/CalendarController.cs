@@ -31,7 +31,6 @@ public sealed class CalendarController : ControllerBase
         [FromQuery] string? from, [FromQuery] string? to, CancellationToken ct)
     {
         IQueryable<CalendarEvent> q = _db.Set<CalendarEvent>().AsNoTracking();
-        if (!_user.IsAuthenticated) q = q.IgnoreQueryFilters();
 
         if (!string.IsNullOrWhiteSpace(from))
             q = q.Where(e => string.Compare(e.Date, from) >= 0);
