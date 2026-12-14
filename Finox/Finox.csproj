@@ -13,6 +13,7 @@
     <ProjectReference Include="..\Modules\Advisor\Advisor.API\Advisor.API.csproj" />
     <ProjectReference Include="..\Modules\Dashboard\Dashboard.API\Dashboard.API.csproj" />
     <ProjectReference Include="..\Modules\Crawler\Crawler.API\Crawler.API.csproj" />
+    <ProjectReference Include="..\Modules\Admin\Admin.API\Admin.API.csproj" />
   </ItemGroup>
 
   <ItemGroup>

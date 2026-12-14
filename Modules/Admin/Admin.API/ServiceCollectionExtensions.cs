@@ -1,17 +1,16 @@
-using Finox.Shared.Infrastructure;
-using Catalog.Infrastructure.Persistence;
+using Admin.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Catalog.Infrastructure;
+namespace Admin.API;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddCatalogInfrastructure(
+    public static IServiceCollection AddAdminModule(
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        services.AddModuleDbContext<CatalogDbContext>(configuration);
+        services.AddAdminInfrastructure(configuration);
         return services;
     }
 }

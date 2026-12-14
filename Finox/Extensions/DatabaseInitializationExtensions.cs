@@ -21,7 +21,8 @@ public static class DatabaseInitializationExtensions
             sp.GetRequiredService<Investment.Infrastructure.Persistence.InvestmentDbContext>(),
             sp.GetRequiredService<Calendar.Infrastructure.Persistence.CalendarDbContext>(),
             sp.GetRequiredService<Advisor.Infrastructure.Persistence.AdvisorDbContext>(),
-            sp.GetRequiredService<Crawler.Infrastructure.Persistence.CrawlerDbContext>()
+            sp.GetRequiredService<Crawler.Infrastructure.Persistence.CrawlerDbContext>(),
+            sp.GetRequiredService<Admin.Infrastructure.Persistence.AdminDbContext>()
         ];
 
         // Ensure the database itself exists
