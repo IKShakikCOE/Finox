@@ -63,18 +63,27 @@ public class TrackerDbContext : DbContext
         }
     }
 
-    /// <summary>Builds filter matching system rows (null/empty) or current user (Id or Username).</summary>
+    /// <summary>
+    /// Builds filter: system rows (null) + own rows for shared catalog entities (Category, TrackerMeta);
+    /// strictly current user's rows for all user-owned financial entities.
+    /// </summary>
     private LambdaExpression BuildOwnerFilter(Type clrType)
     {
         var parameter = Expression.Parameter(clrType, "e");
         var ownerProperty = Expression.Property(parameter, nameof(IOwnedEntity.OwnerId));
-
         var currentOwner = Expression.Property(Expression.Constant(this), nameof(CurrentOwnerId));
-        var isNull = Expression.Equal(ownerProperty, Expression.Constant(null, typeof(Guid?)));
-        
+
+        var notNull = Expression.NotEqual(ownerProperty, Expression.Constant(null, typeof(Guid?)));
         var equalsOwner = Expression.Equal(ownerProperty, currentOwner);
-        var body = Expression.OrElse(isNull, equalsOwner);
-        return Expression.Lambda(body, parameter);
+        var strictUserFilter = Expression.AndAlso(notNull, equalsOwner);
+
+        if (clrType == typeof(Category) || clrType == typeof(TrackerMeta))
+        {
+            var isNull = Expression.Equal(ownerProperty, Expression.Constant(null, typeof(Guid?)));
+            return Expression.Lambda(Expression.OrElse(isNull, strictUserFilter), parameter);
+        }
+
+        return Expression.Lambda(strictUserFilter, parameter);
     }
 }
 

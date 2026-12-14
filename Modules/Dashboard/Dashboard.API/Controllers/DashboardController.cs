@@ -130,17 +130,8 @@ public sealed class DashboardController : ControllerBase
         var lastMonthStart = monthStart.AddMonths(-1);
         var lastMonthEnd = monthStart.AddDays(-1);
 
-        IQueryable<Account> accQuery = _db.Set<Account>().AsNoTracking();
-        IQueryable<Transaction> txnQuery = _db.Set<Transaction>().AsNoTracking();
-
-        if (!_user.IsAuthenticated)
-        {
-            accQuery = accQuery.IgnoreQueryFilters();
-            txnQuery = txnQuery.IgnoreQueryFilters();
-        }
-
-        var accounts = await accQuery.ToListAsync(ct);
-        var transactions = await txnQuery.ToListAsync(ct);
+        var accounts = await _db.Set<Account>().AsNoTracking().ToListAsync(ct);
+        var transactions = await _db.Set<Transaction>().AsNoTracking().ToListAsync(ct);
 
         // Calculate total balance from transactions to ensure it perfectly matches the ledger
         var totalIncome = transactions.Where(t => t.Type == FlowType.INCOME).Sum(t => t.Amount);
@@ -187,10 +178,7 @@ public sealed class DashboardController : ControllerBase
 
     private async Task<object> ComputeAllocationsAsync(CancellationToken ct)
     {
-        IQueryable<Account> accQuery = _db.Set<Account>().AsNoTracking();
-        if (!_user.IsAuthenticated) accQuery = accQuery.IgnoreQueryFilters();
-
-        var accounts = await accQuery.ToListAsync(ct);
+        var accounts = await _db.Set<Account>().AsNoTracking().ToListAsync(ct);
         var totalBalance = accounts.Sum(a => a.Balance);
         var totalPositiveBalance = accounts.Where(a => a.Balance > 0).Sum(a => a.Balance);
         if (totalPositiveBalance == 0) totalPositiveBalance = totalBalance > 0 ? totalBalance : 1;
@@ -231,10 +219,7 @@ public sealed class DashboardController : ControllerBase
 
     private async Task<object> ComputeRecentTransactionsAsync(CancellationToken ct)
     {
-        IQueryable<Transaction> txnQuery = _db.Set<Transaction>().AsNoTracking().Include(t => t.Category);
-        if (!_user.IsAuthenticated) txnQuery = txnQuery.IgnoreQueryFilters();
-
-        var transactions = await txnQuery.ToListAsync(ct);
+        var transactions = await _db.Set<Transaction>().AsNoTracking().Include(t => t.Category).ToListAsync(ct);
 
         return transactions
             .OrderByDescending(t => t.Date)
@@ -259,17 +244,8 @@ public sealed class DashboardController : ControllerBase
         var lastMonthStart = monthStart.AddMonths(-1);
         var lastMonthEnd = monthStart.AddDays(-1);
 
-        IQueryable<Transaction> txnQuery = _db.Set<Transaction>().AsNoTracking();
-        IQueryable<Budget> budgetQuery = _db.Set<Budget>().AsNoTracking().Include(b => b.Category);
-
-        if (!_user.IsAuthenticated)
-        {
-            txnQuery = txnQuery.IgnoreQueryFilters();
-            budgetQuery = budgetQuery.IgnoreQueryFilters();
-        }
-
-        var transactions = await txnQuery.ToListAsync(ct);
-        var budgets = await budgetQuery.ToListAsync(ct);
+        var transactions = await _db.Set<Transaction>().AsNoTracking().ToListAsync(ct);
+        var budgets = await _db.Set<Budget>().AsNoTracking().Include(b => b.Category).ToListAsync(ct);
 
         var monthlyIncome = transactions.Where(t => t.Type == FlowType.INCOME && t.Date >= monthStart && t.Date <= now).Sum(t => t.Amount);
         var monthlyExpense = transactions.Where(t => t.Type == FlowType.EXPENSE && t.Date >= monthStart && t.Date <= now).Sum(t => t.Amount);
@@ -344,10 +320,7 @@ public sealed class DashboardController : ControllerBase
     private async Task<object> ComputeCashFlowAsync(CancellationToken ct)
     {
         var now = DateOnly.FromDateTime(DateTime.UtcNow);
-        IQueryable<Transaction> txnQuery = _db.Set<Transaction>().AsNoTracking();
-        if (!_user.IsAuthenticated) txnQuery = txnQuery.IgnoreQueryFilters();
-
-        var transactions = await txnQuery.ToListAsync(ct);
+        var transactions = await _db.Set<Transaction>().AsNoTracking().ToListAsync(ct);
 
         return Enumerable.Range(0, 6).Select(i =>
         {
@@ -378,20 +351,9 @@ public sealed class DashboardController : ControllerBase
         var now = DateOnly.FromDateTime(DateTime.UtcNow);
         var monthStart = new DateOnly(now.Year, now.Month, 1);
 
-        IQueryable<Budget> budgetQuery = _db.Set<Budget>().AsNoTracking().Include(b => b.Category);
-        IQueryable<Category> catQuery = _db.Set<Category>().AsNoTracking();
-        IQueryable<Transaction> txnQuery = _db.Set<Transaction>().AsNoTracking();
-
-        if (!_user.IsAuthenticated)
-        {
-            budgetQuery = budgetQuery.IgnoreQueryFilters();
-            catQuery = catQuery.IgnoreQueryFilters();
-            txnQuery = txnQuery.IgnoreQueryFilters();
-        }
-
-        var budgets = await budgetQuery.ToListAsync(ct);
-        var categories = await catQuery.ToListAsync(ct);
-        var transactions = await txnQuery
+        var budgets = await _db.Set<Budget>().AsNoTracking().Include(b => b.Category).ToListAsync(ct);
+        var categories = await _db.Set<Category>().AsNoTracking().ToListAsync(ct);
+        var transactions = await _db.Set<Transaction>().AsNoTracking()
             .Where(t => t.Type == FlowType.EXPENSE && t.Date >= monthStart && t.Date <= now)
             .ToListAsync(ct);
 
@@ -469,10 +431,7 @@ public sealed class DashboardController : ControllerBase
         var now = DateOnly.FromDateTime(DateTime.UtcNow);
         var monthStart = new DateOnly(now.Year, now.Month, 1);
 
-        IQueryable<Transaction> txnQuery = _db.Set<Transaction>().AsNoTracking().Include(t => t.Category);
-        if (!_user.IsAuthenticated) txnQuery = txnQuery.IgnoreQueryFilters();
-
-        var transactions = await txnQuery
+        var transactions = await _db.Set<Transaction>().AsNoTracking().Include(t => t.Category)
             .Where(t => t.Type == FlowType.EXPENSE && t.Date >= monthStart && t.Date <= now)
             .ToListAsync(ct);
 
@@ -521,10 +480,7 @@ public sealed class DashboardController : ControllerBase
 
     private async Task<object> ComputeInvestmentSummaryAsync(CancellationToken ct)
     {
-        IQueryable<Campaign> campaignQuery = _investmentDb.Campaigns.AsNoTracking();
-        if (!_user.IsAuthenticated) campaignQuery = campaignQuery.IgnoreQueryFilters();
-
-        var campaigns = await campaignQuery.ToListAsync(ct);
+        var campaigns = await _investmentDb.Campaigns.AsNoTracking().ToListAsync(ct);
 
         var totalSpent = campaigns.Sum(c => c.Spent ?? 0);
         var totalRevenue = campaigns.Sum(c => c.Revenue ?? 0);
@@ -591,10 +547,7 @@ public sealed class DashboardController : ControllerBase
     private async Task<object> ComputeUpcomingEventsAsync(CancellationToken ct)
     {
         var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
-        IQueryable<CalendarEvent> eventQuery = _calendarDb.CalendarEvents.AsNoTracking();
-        if (!_user.IsAuthenticated) eventQuery = eventQuery.IgnoreQueryFilters();
-
-        var events = await eventQuery
+        var events = await _calendarDb.CalendarEvents.AsNoTracking()
             .Where(e => e.Date.CompareTo(today) >= 0)
             .OrderBy(e => e.Date)
             .Take(5)

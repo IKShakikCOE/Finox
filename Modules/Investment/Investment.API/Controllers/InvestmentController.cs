@@ -28,7 +28,7 @@ public sealed class InvestmentController : ControllerBase
     public async Task<IActionResult> GetInvestmentSummary(CancellationToken ct)
     {
         var platforms = await _db.Set<Platform>().AsNoTracking().ToListAsync(ct);
-        var campaigns = await _db.Set<Campaign>().AsNoTracking().IgnoreQueryFilters().ToListAsync(ct);
+        var campaigns = await _db.Set<Campaign>().AsNoTracking().ToListAsync(ct);
         return Ok(new { platforms, campaigns });
     }
 
@@ -40,7 +40,7 @@ public sealed class InvestmentController : ControllerBase
     public async Task<ActionResult<List<Campaign>>> GetCampaigns(
         [FromQuery] string? status, [FromQuery] Guid? platformId, CancellationToken ct)
     {
-        IQueryable<Campaign> q = _db.Set<Campaign>().AsNoTracking().IgnoreQueryFilters();
+        IQueryable<Campaign> q = _db.Set<Campaign>().AsNoTracking();
         if (!string.IsNullOrWhiteSpace(status)) q = q.Where(c => c.Status == status);
         if (platformId.HasValue) q = q.Where(c => c.PlatformId == platformId);
         return Ok(await q.ToListAsync(ct));
