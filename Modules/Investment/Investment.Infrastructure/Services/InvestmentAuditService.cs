@@ -235,8 +235,8 @@ Return ONLY valid JSON matching this schema:
   ""riskLevel"": ""SCAM"", // LOW | MODERATE | HIGH | SCAM
   ""shariahStatus"": ""NON_COMPLIANT"", // COMPLIANT | DOUBTFUL | NON_COMPLIANT
   ""executiveSummary"": ""Brief English summary of the offer and its legitimacy"",
-  ""payoutFrequency"": ""Monthly / Quarterly / End of Term"",
-  ""lockInPeriod"": ""e.g. 1 Year / 6 Months"",
+  ""payoutFrequency"": ""Exact payout frequency stated in text (Monthly, Quarterly, Annual, Daily, etc.), or 'Not specified' if unstated"",
+  ""lockInPeriod"": ""Exact lock-in/tenure duration stated in text (e.g. 6 Months, 3 Years), or 'Not specified' if unstated"",
   ""offeredSecurity"": ""e.g. Security Cheque, Stamp, None"",
   ""financialSanityScore"": 10,
   ""financialSanityVerdict"": ""Concise verdict on ROI math in English"",
@@ -368,8 +368,8 @@ Return ONLY valid JSON matching this schema:
         // 3. Cashflow & Lock-in
         int cashScore = 45;
         string cashVerdict = string.Empty;
-        string lockIn = "1 Year";
-        string payoutFreq = "Monthly";
+        string lockIn = ExtractLockInPeriod(rawText);
+        string payoutFreq = ExtractPayoutFrequency(rawText);
 
         if (textLower.Contains("6 months") || textLower.Contains("6 month"))
         {
@@ -381,12 +381,8 @@ Return ONLY valid JSON matching this schema:
 
         if (textLower.Contains("3 years") || textLower.Contains("3 year"))
         {
-            lockIn = "3 Years";
+            if (lockIn == "Not specified") lockIn = "3 Years";
             redFlags.Add("3-year lock-in with 10%+ early withdrawal penalty.");
-        }
-        else if (textLower.Contains("1 year"))
-        {
-            lockIn = "1 Year";
         }
 
         if (textLower.Contains("subsidy"))
@@ -482,13 +478,71 @@ Return ONLY valid JSON matching this schema:
         return match.Success ? match.Value : null;
     }
 
+    private static string NormalizeDigits(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return string.Empty;
+        var chars = text.ToCharArray();
+        for (int i = 0; i < chars.Length; i++)
+        {
+            if (chars[i] >= '\u09E6' && chars[i] <= '\u09EF')
+            {
+                chars[i] = (char)('0' + (chars[i] - '\u09E6'));
+            }
+        }
+        return new string(chars);
+    }
+
+    private static decimal? ParseMatchedPercent(Match m)
+    {
+        if (!m.Success) return null;
+        if (!decimal.TryParse(m.Groups[1].Value, out var low)) return null;
+        if (m.Groups.Count > 2 && m.Groups[2].Success && decimal.TryParse(m.Groups[2].Value, out var high))
+        {
+            return (low + high) / 2m;
+        }
+        return low;
+    }
+
     private static decimal? ExtractMonthlyRoi(string text)
     {
-        var percentMatch = Regex.Match(text, @"(\d+(?:\.\d+)?)\s*%\s*(?:monthly|per month|profit|return|roi)", RegexOptions.IgnoreCase);
-        if (percentMatch.Success && decimal.TryParse(percentMatch.Groups[1].Value, out var p)) return p;
+        var norm = NormalizeDigits(text);
 
-        var amountMatch = Regex.Match(text, @"(?:monthly profit|monthly return|profit per share)\s*:\s*(?:BDT|Tk)?\s*(\d{1,3}(?:,\d{3})*|\d+)", RegexOptions.IgnoreCase);
-        var shareMatch = Regex.Match(text, @"(?:share price|per share)\s*:\s*(?:BDT|Tk)?\s*(\d{1,3}(?:,\d{3})*|\d+)", RegexOptions.IgnoreCase);
+        // 1. Explicit monthly % (e.g. "15% fixed monthly profit", "10%-12% per month")
+        var monthlyMatch = Regex.Match(norm, @"(\d+(?:\.\d+)?)\s*(?:-\s*(\d+(?:\.\d+)?))?\s*%\s*(?:[a-z\u0980-\u09FF]+\s+){0,2}?(?:monthly|per\s*month|/\s*mo(?:nth)?|মাসিক)", RegexOptions.IgnoreCase);
+        if (ParseMatchedPercent(monthlyMatch) is decimal monthlyPct) return Math.Round(monthlyPct, 1);
+
+        var monthlyPrefixMatch = Regex.Match(norm, @"(?:monthly|per\s*month|মাসিক)\s*(?:profit|return|roi|লাভ|মুনাফা)?\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(?:-\s*(\d+(?:\.\d+)?))?\s*%", RegexOptions.IgnoreCase);
+        if (ParseMatchedPercent(monthlyPrefixMatch) is decimal monthlyPrefPct) return Math.Round(monthlyPrefPct, 1);
+
+        // 2. Explicit daily % -> monthly equivalent (x30)
+        var dailyMatch = Regex.Match(norm, @"(\d+(?:\.\d+)?)\s*(?:-\s*(\d+(?:\.\d+)?))?\s*%\s*(?:[a-z\u0980-\u09FF]+\s+){0,2}?(?:daily|per\s*day|প্রতিদিন|দৈনিক)", RegexOptions.IgnoreCase);
+        if (ParseMatchedPercent(dailyMatch) is decimal dailyPct) return Math.Round(dailyPct * 30m, 1);
+
+        // 3. Explicit quarterly % -> monthly equivalent (/3)
+        var quarterlyMatch = Regex.Match(norm, @"(\d+(?:\.\d+)?)\s*(?:-\s*(\d+(?:\.\d+)?))?\s*%\s*(?:[a-z\u0980-\u09FF]+\s+){0,2}?(?:quarterly|per\s*quarter|ত্রৈমাসিক)", RegexOptions.IgnoreCase);
+        if (ParseMatchedPercent(quarterlyMatch) is decimal qPct) return Math.Round(qPct / 3m, 1);
+
+        // 4. Explicit annual / yearly % -> monthly equivalent (/12)
+        var annualMatch = Regex.Match(norm, @"(\d+(?:\.\d+)?)\s*(?:-\s*(\d+(?:\.\d+)?))?\s*%\s*(?:[a-z\u0980-\u09FF]+\s+){0,2}?(?:annual(?:ly)?|yearly|per\s*year|per\s*annum|/\s*yr|বার্ষিক)", RegexOptions.IgnoreCase);
+        if (ParseMatchedPercent(annualMatch) is decimal annPct) return Math.Round(annPct / 12m, 1);
+
+        // 5. Explicit every N days % -> monthly equivalent
+        var cycleDaysMatch = Regex.Match(norm, @"(\d+(?:\.\d+)?)\s*%\s*[^.\n]{0,45}?(?:every|in)\s*(\d+)\s*days?", RegexOptions.IgnoreCase);
+        if (cycleDaysMatch.Success &&
+            decimal.TryParse(cycleDaysMatch.Groups[1].Value, out var cycPct) &&
+            decimal.TryParse(cycleDaysMatch.Groups[2].Value, out var days) &&
+            days > 0)
+        {
+            return Math.Round((cycPct / days) * 30m, 1);
+        }
+
+        // 6. Generic profit/return/ROI % fallback
+        var genericMatch = Regex.Match(norm, @"(\d+(?:\.\d+)?)\s*(?:-\s*(\d+(?:\.\d+)?))?\s*%\s*(?:[a-z\u0980-\u09FF]+\s+){0,2}?(?:profit|return|roi|bonus|yield|dividend|লাভ|মুনাফা)", RegexOptions.IgnoreCase);
+        if (ParseMatchedPercent(genericMatch) is decimal genPct) return Math.Round(genPct, 1);
+
+        // 7. Monetary profit per share divided by share price
+        var amountMatch = Regex.Match(norm, @"(?:monthly profit|monthly return|profit per share|মাসিক লাভ)\s*[:\-]?\s*(?:BDT|Tk\.?|৳)?\s*(\d{1,3}(?:,\d{3})+|\d+)", RegexOptions.IgnoreCase);
+        var shareMatch = Regex.Match(norm, @"(?:share price|per share|শেয়ার মূল্য)\s*[:\-]?\s*(?:BDT|Tk\.?|৳)?\s*(\d{1,3}(?:,\d{3})+|\d+)", RegexOptions.IgnoreCase);
 
         if (amountMatch.Success && shareMatch.Success)
         {
@@ -505,36 +559,232 @@ Return ONLY valid JSON matching this schema:
 
     private static decimal? ExtractMinimumInvestment(string text)
     {
-        var match = Regex.Match(text, @"(?:minimum|share price|min investment|investment)\s*:\s*(?:BDT|Tk)?\s*(\d{1,3}(?:,\d{3})*|\d+)", RegexOptions.IgnoreCase);
-        if (match.Success)
+        var norm = NormalizeDigits(text);
+
+        var patterns = new[]
         {
-            var str = match.Groups[1].Value.Replace(",", "");
-            if (decimal.TryParse(str, out var amt)) return amt;
+            @"(?:minimum\s*(?:investment|deposit|capital|amount|share)?|min\s*investment|invest\s*from|start(?:ing)?\s*(?:from|with)|share\s*price|entry\s*(?:from|at)|সর্বনিম্ন(?:\s*বিনিয়োগ)?|শেয়ার\s*মূল্য)\s*(?:[:\-]|is|of|from|just|only)?\s*(?:(BDT|Tk\.?|৳|\$|USD)\s*)?(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k|thousand|lakh|lac|হাজার|লক্ষ)?",
+            @"(BDT|Tk\.?|৳)\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k|thousand|lakh|lac|হাজার|লক্ষ)?",
+            @"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k|thousand|lakh|lac|হাজার|লক্ষ)?\s*(?:BDT|Tk\.?|taka|টাকা)"
+        };
+
+        foreach (var pat in patterns)
+        {
+            var match = Regex.Match(norm, pat, RegexOptions.IgnoreCase);
+            if (!match.Success) continue;
+
+            string? curr = null;
+            string numStr;
+            string? mult = null;
+
+            if (pat.StartsWith(@"(BDT"))
+            {
+                curr = match.Groups[1].Value;
+                numStr = match.Groups[2].Value;
+                mult = match.Groups[3].Value;
+            }
+            else if (pat.StartsWith(@"(\d"))
+            {
+                numStr = match.Groups[1].Value;
+                mult = match.Groups[2].Value;
+            }
+            else
+            {
+                curr = match.Groups[1].Value;
+                numStr = match.Groups[2].Value;
+                mult = match.Groups[3].Value;
+            }
+
+            if (!decimal.TryParse(numStr.Replace(",", ""), out var amt)) continue;
+
+            var mLower = (mult ?? string.Empty).ToLowerInvariant();
+            if (mLower is "k" or "thousand" or "হাজার") amt *= 1000m;
+            else if (mLower is "lakh" or "lac" or "লক্ষ") amt *= 100000m;
+
+            if (!string.IsNullOrWhiteSpace(curr) && (curr.Contains('$') || curr.Contains("USD", StringComparison.OrdinalIgnoreCase)))
+            {
+                amt *= 120m;
+            }
+
+            if (amt >= 100m) return amt;
         }
+
         return null;
+    }
+
+    private static string ExtractLockInPeriod(string text)
+    {
+        var norm = NormalizeDigits(text);
+
+        var explicitMatch = Regex.Match(norm, @"(?:lock[-\s]?in(?:\s*period)?|tenure|duration|maturity|contract(?:\s*period)?|term|মেয়াদ)\s*(?:is|of)?\s*[:\-]?\s*(\d+)\s*(years?|yrs?|months?|mos?|days?|বছর|মাস|দিন)", RegexOptions.IgnoreCase);
+        if (explicitMatch.Success)
+        {
+            return FormatDuration(explicitMatch.Groups[1].Value, explicitMatch.Groups[2].Value);
+        }
+
+        var prefixMatch = Regex.Match(norm, @"(\d+)\s*[-\s]*(years?|yrs?|months?|days?|বছর|মাস|দিন)\s*(?:lock[-\s]?in|contract|tenure|maturity|term|cycle|project|মেয়াদ)", RegexOptions.IgnoreCase);
+        if (prefixMatch.Success)
+        {
+            return FormatDuration(prefixMatch.Groups[1].Value, prefixMatch.Groups[2].Value);
+        }
+
+        var everyMatch = Regex.Match(norm, @"(?:every|after)\s*(\d+)\s*(days?|months?|years?|দিন|মাস|বছর)", RegexOptions.IgnoreCase);
+        if (everyMatch.Success)
+        {
+            return FormatDuration(everyMatch.Groups[1].Value, everyMatch.Groups[2].Value);
+        }
+
+        var generalMatch = Regex.Match(norm, @"\b(\d+)\s*(years?|months?|বছর|মাস)\b", RegexOptions.IgnoreCase);
+        if (generalMatch.Success)
+        {
+            return FormatDuration(generalMatch.Groups[1].Value, generalMatch.Groups[2].Value);
+        }
+
+        return "Not specified";
+    }
+
+    private static string FormatDuration(string countStr, string unitRaw)
+    {
+        if (!int.TryParse(countStr, out var count) || count <= 0) return "Not specified";
+        var u = unitRaw.ToLowerInvariant();
+        if (u.StartsWith("year") || u.StartsWith("yr") || u == "বছর")
+            return count == 1 ? "1 Year" : $"{count} Years";
+        if (u.StartsWith("month") || u.StartsWith("mo") || u == "মাস")
+            return count == 1 ? "1 Month" : $"{count} Months";
+        if (u.StartsWith("day") || u == "দিন")
+            return count == 1 ? "1 Day" : $"{count} Days";
+        return $"{count} {unitRaw}";
+    }
+
+    private static string ExtractPayoutFrequency(string text)
+    {
+        var norm = NormalizeDigits(text).ToLowerInvariant();
+        var everyDays = Regex.Match(norm, @"every\s*(\d+)\s*days?", RegexOptions.IgnoreCase);
+        if (everyDays.Success) return $"Every {everyDays.Groups[1].Value} Days";
+        if (norm.Contains("daily") || norm.Contains("per day") || norm.Contains("প্রতিদিন")) return "Daily";
+        if (norm.Contains("weekly") || norm.Contains("সাপ্তাহিক")) return "Weekly";
+        if (norm.Contains("quarterly") || norm.Contains("ত্রৈমাসিক")) return "Quarterly";
+        if (norm.Contains("annual") || norm.Contains("yearly") || norm.Contains("বার্ষিক")) return "Annual";
+        if (norm.Contains("monthly") || norm.Contains("per month") || norm.Contains("মাসিক")) return "Monthly";
+        return "Not specified";
     }
 
     private static string DetectIndustry(string text, string companyName)
     {
         var combined = (text + " " + companyName).ToLowerInvariant();
-        if (combined.Contains("agro") || combined.Contains("farm") || combined.Contains("cattle") || combined.Contains("dairy"))
-            return "Agro & Livestock";
-        if (combined.Contains("aquarium") || combined.Contains("fish") || combined.Contains("aqua"))
+        if (combined.Contains("aquarium") || combined.Contains("fish") || combined.Contains("aqua") ||
+            combined.Contains("biofloc") || combined.Contains("shrimp") ||
+            combined.Contains("মাছ") || combined.Contains("মৎস্য") || combined.Contains("বায়োফ্লক"))
             return "Aquaculture & Fish";
-        if (combined.Contains("garment") || combined.Contains("textile") || combined.Contains("apparel"))
+        if (combined.Contains("agro") || combined.Contains("farm") || combined.Contains("cattle") ||
+            combined.Contains("dairy") || combined.Contains("poultry") || combined.Contains("goat") ||
+            combined.Contains("livestock") || combined.Contains("orchard") || combined.Contains("mango") ||
+            combined.Contains("dragon") || combined.Contains("krishi") ||
+            combined.Contains("কৃষি") || combined.Contains("খামার") || combined.Contains("গরু") ||
+            combined.Contains("ছাগল") || combined.Contains("পোল্ট্রি") || combined.Contains("ডেইরি") ||
+            combined.Contains("বাগান"))
+            return "Agro & Livestock";
+        if (combined.Contains("garment") || combined.Contains("textile") || combined.Contains("apparel") ||
+            combined.Contains("fashion") || combined.Contains("boutique") || combined.Contains("clothing") ||
+            combined.Contains("গার্মেন্টস") || combined.Contains("বস্ত্র") || combined.Contains("ফ্যাশন"))
             return "Garments & Textiles";
-        if (combined.Contains("import") || combined.Contains("trading") || combined.Contains("daraz") || combined.Contains("ecommerce"))
-            return "Import & E-Commerce";
-        if (combined.Contains("property") || combined.Contains("properties") || combined.Contains("real estate"))
+        if (combined.Contains("property") || combined.Contains("properties") || combined.Contains("real estate") ||
+            combined.Contains("housing") || combined.Contains("apartment") || combined.Contains("flat") ||
+            combined.Contains("plot") || combined.Contains("land") || combined.Contains("resort") ||
+            combined.Contains("hotel") || combined.Contains("রিয়েল এস্টেট") || combined.Contains("জমি") ||
+            combined.Contains("প্লট") || combined.Contains("ফ্ল্যাট") || combined.Contains("রিসোর্ট") ||
+            combined.Contains("হোটেল"))
             return "Real Estate & Housing";
+        if (combined.Contains("forex") || combined.Contains("crypto") || combined.Contains("bitcoin") ||
+            combined.Contains("robot") || combined.Contains("binomo") || combined.Contains("quotex") ||
+            combined.Contains("ফরেক্স") || combined.Contains("ক্রিপ্টো"))
+            return "Forex & Trading";
+        if (combined.Contains("solar") || combined.Contains("energy") || combined.Contains("power") ||
+            combined.Contains("cold storage") || combined.Contains("সোলার"))
+            return "Energy & Infrastructure";
+        if (combined.Contains("import") || combined.Contains("trading") || combined.Contains("daraz") ||
+            combined.Contains("ecommerce") || combined.Contains("e-commerce") || combined.Contains("f-commerce") ||
+            combined.Contains("logistics") || combined.Contains("wholesale") || combined.Contains("bazar") ||
+            combined.Contains("bazaar") || combined.Contains("shop") || combined.Contains("store") ||
+            combined.Contains("ই-কমার্স") || combined.Contains("আমদানি") || combined.Contains("পণ্য") ||
+            combined.Contains("ব্যবসা"))
+            return "Import & E-Commerce";
+        if (combined.Contains("restaurant") || combined.Contains("food") || combined.Contains("cafe") ||
+            combined.Contains("grocery") || combined.Contains("রেস্তোরাঁ") || combined.Contains("খাবার"))
+            return "Retail & Food";
+        if (combined.Contains("car") || combined.Contains("showroom") || combined.Contains("vehicle") ||
+            combined.Contains("transport") || combined.Contains("গাড়ি") || combined.Contains("গাড়ি") ||
+            combined.Contains("পরিবহন"))
+            return "Automotive & Transport";
+        if (combined.Contains("gold") || combined.Contains("bullion") || combined.Contains("jewel") ||
+            combined.Contains("স্বর্ণ"))
+            return "Gold & Jewellery";
+        if (combined.Contains("software") || combined.Contains("saas") || combined.Contains("tech") ||
+            combined.Contains("digital") || combined.Contains("সফটওয়্যার"))
+            return "Tech & Digital";
 
-        return "Business Partnership";
+        return "General Venture";
     }
 
     private static string? ExtractLocation(string text)
     {
-        var match = Regex.Match(text, @"(?:Address|Office|Head Office|Location)\s*:\s*([^\n\r]+)", RegexOptions.IgnoreCase);
-        return match.Success ? match.Groups[1].Value.Trim() : null;
+        var explicitMatch = Regex.Match(text, @"(?:Address|Office|Head Office|Location|ঠিকানা|অফিস)\s*[:\-]\s*([^\n\r]+)", RegexOptions.IgnoreCase);
+        if (explicitMatch.Success)
+        {
+            var val = explicitMatch.Groups[1].Value.Trim();
+            if (!string.IsNullOrWhiteSpace(val)) return val.Length > 45 ? val[..45].Trim() + "..." : val;
+        }
+
+        var knownHubs = new (string Token, string Label)[]
+        {
+            ("gulshan", "Gulshan, Dhaka"),
+            ("banani", "Banani, Dhaka"),
+            ("dhanmondi", "Dhanmondi, Dhaka"),
+            ("uttara", "Uttara, Dhaka"),
+            ("mirpur", "Mirpur, Dhaka"),
+            ("motijheel", "Motijheel, Dhaka"),
+            ("baridhara", "Baridhara, Dhaka"),
+            ("bashundhara", "Bashundhara, Dhaka"),
+            ("mohammadpur", "Mohammadpur, Dhaka"),
+            ("natore & mymensingh", "Natore & Mymensingh"),
+            ("natore", "Natore"),
+            ("mymensingh", "Mymensingh"),
+            ("chattogram", "Chattogram"),
+            ("chittagong", "Chattogram"),
+            ("sylhet", "Sylhet"),
+            ("rajshahi", "Rajshahi"),
+            ("khulna", "Khulna"),
+            ("gazipur", "Gazipur"),
+            ("cumilla", "Cumilla"),
+            ("bogura", "Bogura"),
+            ("rangpur", "Rangpur"),
+            ("barishal", "Barishal"),
+            ("satkhira", "Satkhira"),
+            ("narayanganj", "Narayanganj"),
+            ("cox's bazar", "Cox's Bazar"),
+            ("dhaka", "Dhaka"),
+            ("ঢাকা", "Dhaka"),
+            ("গুলশান", "Gulshan, Dhaka"),
+            ("বনানী", "Banani, Dhaka"),
+            ("চট্টগ্রাম", "Chattogram"),
+            ("সিলেট", "Sylhet"),
+            ("রাজশাহী", "Rajshahi"),
+            ("খুলনা", "Khulna"),
+            ("ময়মনসিংহ", "Mymensingh"),
+            ("নাটোর", "Natore"),
+            ("সাতক্ষীরা", "Satkhira")
+        };
+
+        var lower = text.ToLowerInvariant();
+        foreach (var (token, label) in knownHubs)
+        {
+            if (lower.Contains(token)) return label;
+        }
+
+        if (lower.Contains("online") || lower.Contains("telegram") || lower.Contains("whatsapp") || lower.Contains("অনলাইন"))
+            return "Online / Bangladesh";
+
+        return "Bangladesh";
     }
 }
 

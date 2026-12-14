@@ -92,7 +92,7 @@ Sukuk certificates represent undivided shares in the ownership of tangible asset
                 ReadTime = "4 min read",
                 Tags = new() { "Sukuk", "Shariah", "Halal Investment", "Fixed Income" },
                 Image = "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=800",
-                Featured = false
+                Featured = true
             },
             new()
             {
