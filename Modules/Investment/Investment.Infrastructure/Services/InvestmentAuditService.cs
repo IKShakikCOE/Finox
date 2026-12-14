@@ -16,6 +16,7 @@ public sealed class InvestmentAuditService : IInvestmentAuditService
     private readonly HttpClient _httpClient;
     private readonly ILogger<InvestmentAuditService> _logger;
     private readonly string? _geminiApiKey;
+    private readonly string _geminiModel;
 
     public InvestmentAuditService(
         InvestmentDbContext db,
@@ -27,6 +28,8 @@ public sealed class InvestmentAuditService : IInvestmentAuditService
         _httpClient = httpClient;
         _logger = logger;
         _geminiApiKey = configuration["Gemini:ApiKey"];
+        var configuredModel = configuration["Gemini:Model"];
+        _geminiModel = string.IsNullOrWhiteSpace(configuredModel) ? "gemini-3.5-flash-lite" : configuredModel.Trim();
     }
 
     public async Task<InvestmentLead> AuditAndSaveOfferAsync(
@@ -252,7 +255,7 @@ Return ONLY valid JSON matching this schema:
   ""actionPlan"": ""Concise next steps in English""
 }}";
 
-        var url = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={_geminiApiKey}";
+        var url = $"https://generativelanguage.googleapis.com/v1beta/models/{_geminiModel}:generateContent?key={_geminiApiKey}";
         var payload = new
         {
             contents = new[]

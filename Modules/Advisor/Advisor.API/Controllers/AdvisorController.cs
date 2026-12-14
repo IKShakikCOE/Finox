@@ -47,6 +47,13 @@ public sealed class AdvisorController : ControllerBase
             .ToListAsync(ct);
         return Ok(messages);
     }
+
+    [HttpDelete("history")]
+    public async Task<IActionResult> ClearHistory(CancellationToken ct)
+    {
+        await _db.Set<AdvisorMessage>().ExecuteDeleteAsync(ct);
+        return NoContent();
+    }
 }
 
 
