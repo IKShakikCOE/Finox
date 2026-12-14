@@ -46,7 +46,7 @@ public sealed class CrawlerOrchestratorService : ICrawlerOrchestratorService
         {
             Id = Guid.NewGuid(),
             StartedAt = DateTime.UtcNow,
-            KeywordsSearched = "বিনিয়োগ, হালাল লাভ, শেয়ার ক্রাউডফান্ডিং, এগ্রো খামার পার্টনার, মাসিক মুনাফা",
+            KeywordsSearched = "investment, halal profit, share crowdfunding, agro farm partner, monthly profit",
             Status = "RUNNING"
         };
 
@@ -262,29 +262,29 @@ public sealed class CrawlerOrchestratorService : ICrawlerOrchestratorService
         if (long.TryParse(ad.AdId, out _))
             return $"https://www.facebook.com/ads/library/?id={ad.AdId}";
 
-        var text = (ad.PageName + " " + ad.AdText);
-        string keyword = "বিনিয়োগ";
+        var text = (ad.PageName + " " + ad.AdText).ToLowerInvariant();
+        string keyword = "investment";
 
-        if (text.Contains("কার") || text.Contains("ড্রাইভ") || text.Contains("গাড়ি") || text.Contains("ভেহিকল") || text.Contains("শো-রুম"))
-            keyword = "কার শো-রুম";
-        else if (text.Contains("এগ্রো") || text.Contains("খামার") || text.Contains("গরু") || text.Contains("ছাগল") || text.Contains("লাইভস্টক"))
-            keyword = "এগ্রো খামার";
-        else if (text.Contains("মাছ") || text.Contains("ফিশ") || text.Contains("মৎস্য"))
-            keyword = "মাছ চাষ";
-        else if (text.Contains("ফরেক্স") || text.Contains("ট্রেডিং") || text.Contains("ট্রেডার্স") || text.Contains("রোবট"))
-            keyword = "ফরেক্স ট্রেডিং";
-        else if (text.Contains("হোটেল") || text.Contains("রিসোর্ট") || text.Contains("সুইট"))
-            keyword = "হোটেল রিসোর্ট";
-        else if (text.Contains("ই-কমার্স") || text.Contains("লজিস্টিকস"))
-            keyword = "ই-কমার্স";
-        else if (text.Contains("সোলার") || text.Contains("বিদ্যুৎ") || text.Contains("এনার্জি"))
-            keyword = "সোলার প্রজেক্ট";
-        else if (text.Contains("পোল্ট্রি") || text.Contains("মুরগি") || text.Contains("টার্কি"))
-            keyword = "পোল্ট্রি খামার";
-        else if (text.Contains("গোল্ড") || text.Contains("স্বর্ণ") || text.Contains("বুলিয়ন"))
-            keyword = "গোল্ড";
-        else if (text.Contains("কোল্ড স্টোরেজ") || text.Contains("আলু"))
-            keyword = "কোল্ড স্টোরেজ";
+        if (text.Contains("car") || text.Contains("drive") || text.Contains("vehicle") || text.Contains("showroom"))
+            keyword = "car showroom investment";
+        else if (text.Contains("agro") || text.Contains("farm") || text.Contains("cattle") || text.Contains("livestock"))
+            keyword = "agro farm investment";
+        else if (text.Contains("fish") || text.Contains("aqua"))
+            keyword = "fish farming";
+        else if (text.Contains("forex") || text.Contains("trading") || text.Contains("robot"))
+            keyword = "forex trading";
+        else if (text.Contains("hotel") || text.Contains("resort") || text.Contains("suite"))
+            keyword = "hotel resort share";
+        else if (text.Contains("e-commerce") || text.Contains("ecommerce") || text.Contains("logistics"))
+            keyword = "ecommerce";
+        else if (text.Contains("solar") || text.Contains("power") || text.Contains("energy"))
+            keyword = "solar project";
+        else if (text.Contains("poultry") || text.Contains("dairy"))
+            keyword = "poultry farm";
+        else if (text.Contains("gold") || text.Contains("bullion"))
+            keyword = "gold investment";
+        else if (text.Contains("cold storage"))
+            keyword = "cold storage";
 
         return $"https://www.facebook.com/ads/library/?active_status=all&ad_type=all&country=BD&q={Uri.EscapeDataString(keyword)}&search_type=keyword_unordered";
     }

@@ -8,11 +8,11 @@ from playwright.sync_api import sync_playwright
 sys.stdout.reconfigure(encoding='utf-8')
 
 DEFAULT_KEYWORDS = [
-    "বিনিয়োগ",
-    "হালাল লাভ",
-    "শেয়ার ক্রাউডফান্ডিং",
-    "এগ্রো খামার পার্টনার",
-    "হোটেল শেয়ার"
+    "investment",
+    "halal profit",
+    "share crowdfunding",
+    "agro farm partner",
+    "hotel share"
 ]
 
 def clean_text(text):

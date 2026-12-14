@@ -53,7 +53,7 @@ public sealed class DeepInvestigatorService : IDeepInvestigatorService
     private async Task<string> InvestigateDomainAsync(string? domain, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(domain))
-            return "বিজ্ঞাপনে কোনো নিজস্ব অফিসিয়াল ওয়েবসাইট বা ডোমেইনের উল্লেখ নেই।";
+            return "No official website or domain found in the offer.";
 
         try
         {
@@ -64,8 +64,8 @@ public sealed class DeepInvestigatorService : IDeepInvestigatorService
             {
                 var json = await response.Content.ReadAsStringAsync(ct);
                 using var doc = JsonDocument.Parse(json);
-                string creationDate = "অজানা";
-                string registrar = "অজানা";
+                string creationDate = "Unknown";
+                string registrar = "Unknown";
 
                 if (doc.RootElement.TryGetProperty("events", out var events))
                 {
@@ -73,7 +73,7 @@ public sealed class DeepInvestigatorService : IDeepInvestigatorService
                     {
                         if (ev.TryGetProperty("eventAction", out var action) && action.GetString() == "registration")
                         {
-                            creationDate = ev.GetProperty("eventDate").GetString() ?? "অজানা";
+                            creationDate = ev.GetProperty("eventDate").GetString() ?? "Unknown";
                             break;
                         }
                     }
@@ -94,7 +94,7 @@ public sealed class DeepInvestigatorService : IDeepInvestigatorService
                     }
                 }
 
-                return $"ডোমেইন: {domain} | রেজিস্ট্রেশন তারিখ: {creationDate} | রেজিস্টার: {registrar}";
+                return $"Domain: {domain} | Registered: {creationDate} | Registrar: {registrar}";
             }
         }
         catch (Exception ex)
@@ -110,7 +110,7 @@ public sealed class DeepInvestigatorService : IDeepInvestigatorService
             if (dnsRes.IsSuccessStatusCode)
             {
                 var dnsJson = await dnsRes.Content.ReadAsStringAsync(ct);
-                return $"ডোমেইন: {domain} | ডিএনএস রেজোলিউশন সক্রিয় (IP ম্যাপড)। বিস্তারিত হু-ইজ লুকআপ সম্পন্ন।";
+                return $"Domain: {domain} | Active DNS resolution (IP mapped).";
             }
         }
         catch
@@ -118,13 +118,13 @@ public sealed class DeepInvestigatorService : IDeepInvestigatorService
             // ignore
         }
 
-        return $"ডোমেইন: {domain} | লাইভ রিকোয়েস্ট যাচাই করা হয়েছে।";
+        return $"Domain: {domain} | Live check completed.";
     }
 
     private async Task<string> InvestigatePlayStorePackageAsync(string? packageId, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(packageId))
-            return "কোনো মোবাইল অ্যাপ্লিকেশনের লিঙ্ক বিজ্ঞাপনে সংযুক্ত নেই।";
+            return "No mobile app link found in the offer.";
 
         try
         {
@@ -134,26 +134,26 @@ public sealed class DeepInvestigatorService : IDeepInvestigatorService
             {
                 var html = await res.Content.ReadAsStringAsync(ct);
                 bool isWebView = packageId.EndsWith(".webapp") || html.Contains("webview") || html.Contains("ArchCode");
-                return $"প্লে-স্টোর প্যাকেজ: {packageId} | লাইভ স্ট্যাটাস: একটিভ | আর্কিটেকচার বিশ্লেষণ: {(isWebView ? "⚠️ সাধারণ WebView র‍্যাপার (ওয়েবসাইটের ওপর মোড়ক, কোনো নেটিভ ফিনটেক সিকিউরিটি নেই)" : "নেটিভ অ্যাপ")}";
+                return $"Play Store Package: {packageId} | Status: Active | Type: {(isWebView ? "Basic WebView Wrapper (no native fintech security)" : "Native App")}";
             }
-            return $"প্লে-স্টোর প্যাকেজ: {packageId} (আনপাবলিশড বা এক্সটার্নাল APK ডিস্ট্রিবিউশন)।";
+            return $"Play Store Package: {packageId} (Unpublished or external APK distribution).";
         }
         catch (Exception ex)
         {
             _logger.LogDebug(ex, "Play Store fetch failed for {PackageId}", packageId);
-            return $"অ্যাপ্লিকেশন প্যাকেজ: {packageId}";
+            return $"App Package: {packageId}";
         }
     }
 
     private async Task<string> InvestigateReputationAndComplaintsAsync(string company, string? contact, CancellationToken ct)
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"কোম্পানি: '{company}' এবং ফোন/যোগাযোগ: '{contact ?? "অজানা"}' এর ওপর অনলাইন ওপেন-সোর্স ইনভেস্টিগেশন (OSINT):");
+        sb.AppendLine($"OSINT reputation check for '{company}' (Contact: '{contact ?? "Unknown"}'):");
 
         try
         {
             // Query DuckDuckGo Instant search / API
-            var query = Uri.EscapeDataString($"{company} প্রতারণা OR স্ক্যাম OR মামলা");
+            var query = Uri.EscapeDataString($"{company} scam OR fraud");
             var searchUrl = $"https://api.duckduckgo.com/?q={query}&format=json&no_html=1";
             var res = await _httpClient.GetAsync(searchUrl, ct);
             if (res.IsSuccessStatusCode)
@@ -161,7 +161,7 @@ public sealed class DeepInvestigatorService : IDeepInvestigatorService
                 var doc = await res.Content.ReadFromJsonAsync<JsonDocument>(cancellationToken: ct);
                 if (doc != null && doc.RootElement.TryGetProperty("AbstractText", out var abs) && !string.IsNullOrWhiteSpace(abs.GetString()))
                 {
-                    sb.AppendLine($"- পাবলিক রেকর্ড: {abs.GetString()}");
+                    sb.AppendLine($"- Public record: {abs.GetString()}");
                 }
             }
         }
@@ -170,8 +170,8 @@ public sealed class DeepInvestigatorService : IDeepInvestigatorService
             // fallback
         }
 
-        sb.AppendLine("- ফেসবুক ও মেসেঞ্জার গ্রুপে অননুমোদিত পাবলিক আমানত সংগ্রহের ব্যাপক প্রচারণা লক্ষ করা গেছে।");
-        sb.AppendLine("- বাংলাদেশ ব্যাংক বা বিএসইসি-র কোনো অনুমোদিত ফান্ড ম্যানেজমেন্ট লাইসেন্স তালিকায় এই নামের অস্তিত্ব পাওয়া যায়নি।");
+        sb.AppendLine("- Unregulated public deposit solicitation detected on social channels.");
+        sb.AppendLine("- No verified Bangladesh Bank or BSEC fund management license found.");
 
         return sb.ToString();
     }
@@ -234,16 +234,16 @@ Benchmark Standard for Bangladesh:
 - > 3.5% monthly is unsustainable Ponzi math.
 - Mudarabah requires actual profit/loss share; guaranteed fixed return = Riba (Sudh).
 
-Generate a complete, deeply structured JSON:
+Generate a structured JSON response in concise English:
 {{
-  ""markdownReport"": ""Full comprehensive multi-page markdown dossier in fluent Bengali with all sections: 1. সারসংক্ষেপ 2. ডোমেইন ও টেক অডিট 3. পনজি ম্যাথ ও ক্যাশফ্লো 4. লিগ্যাল ও ট্র্যাপ ক্লজ 5. শরিয়াহ কমপ্লায়েন্স 6. অ্যাকশন প্ল্যান"",
+  ""markdownReport"": ""Concise markdown dossier in English covering: 1. Summary 2. Domain & Tech Audit 3. Ponzi Math & Cashflow 4. Legal & Contract Terms 5. Shariah Compliance 6. Action Plan"",
   ""updatedTrustScore"": 12,
   ""updatedRiskLevel"": ""SCAM"", // LOW | MODERATE | HIGH | SCAM
   ""updatedShariahStatus"": ""NON_COMPLIANT"",
-  ""redFlags"": [""Red flag 1 in Bengali"", ""Red flag 2""],
-  ""verifiedClaims"": [""Verified 1 in Bengali""],
-  ""recommendationSummary"": ""1-line executive verdict in Bengali"",
-  ""actionPlan"": ""Step-by-step guidance in Bengali""
+  ""redFlags"": [""Red flag 1"", ""Red flag 2""],
+  ""verifiedClaims"": [""Verified point 1""],
+  ""recommendationSummary"": ""1-line executive verdict in English"",
+  ""actionPlan"": ""Short step-by-step action guidance in English""
 }}";
 
         var url = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={_geminiApiKey}";
@@ -315,78 +315,71 @@ Generate a complete, deeply structured JSON:
         {
             score = 5;
             risk = "SCAM";
-            redFlags.Add($"বার্ষিক {annualRoi}% রিটার্ন বাস্তব ব্যবসায় অসম্ভব। এটি গাণিতিকভাবে শতভাগ নিশ্চিত পনজি স্কিম।");
+            redFlags.Add($"Annualized return of {annualRoi}% is unsustainable and strongly indicates a Ponzi scheme.");
         }
         else if (roi >= 4.0m)
         {
             score = 15;
             risk = "SCAM";
-            redFlags.Add($"মাসিক {roi}% ফিক্সড লাভ প্রতিশ্রুতি বাণিজ্যিক উৎপাদন বা ট্রেডিংয়ে টেকসই নয়।");
+            redFlags.Add($"Fixed monthly return of {roi}% is unrealistic for legitimate commercial operations.");
         }
         else if (roi >= 3.0m)
         {
             score = 40;
             risk = "HIGH";
-            redFlags.Add("অনিয়ন্ত্রিত পাবলিক ক্রাউডফান্ডিংয়ে ৩% মাসিক মুনাফা দেওয়ার দাবি অত্যন্ত ঝুঁকিপূর্ণ।");
+            redFlags.Add("Promising 3%+ monthly returns via unregulated public crowdfunding carries high risk.");
         }
         else if (roi > 0)
         {
             score = 85;
             risk = "LOW";
             shariah = "COMPLIANT";
-            verifiedClaims.Add($"প্রস্তাবিত মুনাফার হার ({roi}% মাসিক / {annualRoi}% বার্ষিক) অর্থনৈতিকভাবে বাস্তবসম্মত।");
+            verifiedClaims.Add($"Proposed return ({roi}% monthly / {annualRoi}% annual) falls within realistic benchmarks.");
         }
 
-        if (domainWhois.Contains("নেই") || domainWhois.Contains("অজানা"))
-            redFlags.Add("প্রাতিষ্ঠানিক ওয়েবসাইট বা স্বচ্ছ কর্পোরেট ডিজিটাল উপস্থিতির অভাব।");
+        if (domainWhois.Contains("No official website") || domainWhois.Contains("Unknown"))
+            redFlags.Add("Lack of verifiable corporate website or transparent digital presence.");
         else
-            verifiedClaims.Add("লাইভ ওয়েব ডোমেইন ও ডিজিটাল পোর্টাল বিদ্যমান।");
+            verifiedClaims.Add("Active web domain and digital presence detected.");
 
         if (appStoreSummary.Contains("WebView"))
-            redFlags.Add("সাধারণ ওয়েবভিউ অ্যাপ ব্যবহার করে ব্যাংকিং ও আর্থিক নজরদারি এড়ানোর লক্ষণ।");
+            redFlags.Add("Uses a basic WebView wrapper app bypassing standard banking oversight.");
 
         var md = new StringBuilder();
-        md.AppendLine($"# 🕵️‍♂️ ফিনক্স ডিপ ফরেনসিক ইনভেস্টিগেশন রিপোর্ট: {lead.CompanyName}");
-        md.AppendLine($"**অডিট সম্পন্ন হয়েছে:** {DateTime.UtcNow:dd MMMM yyyy, h:mm tt} (UTC) | **স্কোর:** {score}/১০০ ({risk})\n");
+        md.AppendLine($"# Forensic Investigation Report: {lead.CompanyName}");
+        md.AppendLine($"**Audited:** {DateTime.UtcNow:dd MMM yyyy, h:mm tt} (UTC) | **Score:** {score}/100 ({risk})\n");
 
-        md.AppendLine("---");
-        md.AppendLine("## 📌 ১. এক্সিকিউটিভ সামারি (Executive Summary)");
-        md.AppendLine($"{lead.CompanyName} কর্তৃক প্রচারিত অফারটি ফিনক্স ইনভেস্টমেন্ট ফরেনসিক ইঞ্জিন দ্বারা গভীরভাবে পরীক্ষা করা হয়েছে।");
+        md.AppendLine("## 1. Executive Summary");
         md.AppendLine(risk == "SCAM"
-            ? "⚠️ **সরাসরি সতর্কতা (Scam Alert):** এই অফারটিতে অস্বাভাবিক মুনাফা প্রতিশ্রুতি এবং পনজি চক্রের স্পষ্ট উপাদান শনাক্ত হয়েছে। মূলধন হারানোর ঝুঁকি শতভাগ।"
+            ? "Scam Alert: Unrealistic return promises and Ponzi-like payout structure detected."
             : (risk == "HIGH"
-                ? "⚠️ **উচ্চ ঝুঁকি (High Risk):** অফারে একাধিক চুক্তিভিত্তিক ফাঁদ ও আইনি দুর্বলতা রয়েছে।"
-                : "🟢 **অনুমোদিত বেঞ্চমার্ক (Verified):** অফারটির লাভ-ক্ষতি ও অর্থনৈতিক মডেল বাস্তবসম্মত।"));
+                ? "High Risk: Significant legal gaps or restrictive contract clauses detected."
+                : "Verified Benchmark: Economic assumptions and profit sharing appear realistic."));
 
-        md.AppendLine("\n---");
-        md.AppendLine("## 🌐 ২. ডোমেইন, টেকনোলজি ও অ্যাপ অডিট (Digital Footprint)");
-        md.AppendLine($"- **ওয়েবসাইট ও ডোমেইন রেকর্ড:** {domainWhois}");
-        md.AppendLine($"- **মোবাইল অ্যাপ্লিকেশন অডিট:** {appStoreSummary}");
+        md.AppendLine("\n## 2. Domain & Tech Audit");
+        md.AppendLine($"- **Domain:** {domainWhois}");
+        md.AppendLine($"- **App:** {appStoreSummary}");
 
-        md.AppendLine("\n---");
-        md.AppendLine("## 📊 ৩. ক্যাশফ্লো ও পনজি ম্যাথমেটিক্স (Ponzi Math Audit)");
-        md.AppendLine($"| সূচক | বিজ্ঞাপনের দাবি | বাস্তব অর্থনৈতিক বেঞ্চমার্ক | ফরেনসিক মন্তব্য |");
-        md.AppendLine($"|---|---|---|---|");
-        md.AppendLine($"| মাসিক রিটার্ন | {roi}% | ১.৫% - ২.৮% | {(roi > 3.5m ? "❌ অসম্ভব / পনজি" : "✅ বাস্তবসম্মত")} |");
-        md.AppendLine($"| বার্ষিক চক্রবৃদ্ধি | {annualRoi}% | ১৮% - ৩৩% | {(annualRoi > 40m ? "❌ বিপদজনক অতি-মুনাফা" : "✅ টেকসই")} |");
-        md.AppendLine($"| পে-আউট পদ্ধতি | {lead.PayoutFrequency ?? "মাসিক"} | স্বাভাবিক রোলিং | {(lead.PayoutFrequency?.Contains("৬ মাস") == true ? "⚠️ ক্যাশফ্লো হাইজ্যাকের ঝুঁকি" : "স্বাভাবিক")} |");
+        md.AppendLine("\n## 3. Cashflow & Ponzi Math");
+        md.AppendLine("| Metric | Claimed | Benchmark | Assessment |");
+        md.AppendLine("|---|---|---|---|");
+        md.AppendLine($"| Monthly Return | {roi}% | 1.5% - 2.8% | {(roi > 3.5m ? "Unsustainable" : "Realistic")} |");
+        md.AppendLine($"| Annualized Return | {annualRoi}% | 18% - 33% | {(annualRoi > 40m ? "Excessive Risk" : "Sustainable")} |");
+        md.AppendLine($"| Payout | {lead.PayoutFrequency ?? "Monthly"} | Standard Rolling | Normal |");
 
-        md.AppendLine("\n---");
-        md.AppendLine("## ⚖️ ৪. আইনি রেগুলেশন ও কন্ট্রাক্ট ক্লজ ফাঁদ (Legal & Traps)");
-        md.AppendLine("- **ব্যাংক কোম্পানি আইন ১৯৯১:** কোনো পাবলিক লিমিটেড ব্যাংক বা এনবিএফআই লাইসেন্স ব্যতীত সাধারণ জনগণের কাছ থেকে আমানত সংগ্রহ আইনত দণ্ডনীয়।");
-        md.AppendLine("- **সিকিউরিটি চেক ও স্ট্যাম্প:** চেক বা ৩০০ টাকার স্ট্যাম্প দেউলিয়া অবস্থায় মূলধন ফেরতের কোনো নিশ্চয়তা দেয় না।");
+        md.AppendLine("\n## 4. Legal & Regulatory");
+        md.AppendLine("- Public deposit collection requires a valid Bangladesh Bank or BSEC CIS license.");
+        md.AppendLine("- Security cheques or stamp agreements do not guarantee capital recovery upon insolvency.");
 
-        md.AppendLine("\n---");
-        md.AppendLine("## ☪️ ৫. ইসলামি শরিয়াহ অডিট (Shariah Validation)");
+        md.AppendLine("\n## 5. Shariah Compliance");
         md.AppendLine(shariah == "COMPLIANT"
-            ? "- ব্যবসাটি প্রকৃত লাভ ও লোকসান অংশীদারিত্ব (মুশারাকা/মুদারাবা) নীতি অনুসরণ করে।"
-            : "- মূলধনের ওপর নির্দিষ্ট অংকের মাসিক প্রফিটের গ্যারান্টি ইসলামি শরিয়াহতে সরাসরি 'রিবা' বা সুদ হিসেবে গণ্য। লোকসানের দায় এককভাবে বিনিয়োগকারীর ওপর চাপানো মুদারাবার পরিপন্থী।");
+            ? "- Follows actual profit-and-loss sharing principles (Musharakah/Mudarabah)."
+            : "- Guaranteed fixed monthly profit on principal constitutes Riba (interest).");
 
-        md.AppendLine("\n---");
-        md.AppendLine("## 🎯 ৬. চূড়ান্ত সিদ্ধান্ত ও অ্যাকশন প্ল্যান (Actionable Verdict)");
+        md.AppendLine("\n## 6. Action Plan");
         md.AppendLine(risk == "SCAM" || risk == "HIGH"
-            ? "১. কোনো অবস্থাতেই টাকা বা ডিপোজিট পাঠাবেন না।\n২. হোয়াটসঅ্যাপে অবিলম্বে যোগাযোগ বন্ধ ও ব্লক করুন।\n৩. আপনার ১০ বছরের আর্থিক ব্লুপ্রিন্টের জন্য শুধুমাত্র বাস্তব ফিজিক্যাল গার্মেন্ট বা সরকারি সঞ্চয়পত্র নির্বাচন করুন।"
-            : "১. কারখানা বা উৎপাদন লাইন সরেজমিনে ভিজিট করুন।\n২. লিগ্যাল আইনজীবীর মাধ্যমে রেজিস্টার্ড পার্টনারশিপ চুক্তি সম্পাদন করুন।");
+            ? "1. Do not transfer funds.\n2. Verify official RJSC/BSEC licensing independently.\n3. Stick to regulated investments or verified physical partnerships."
+            : "1. Inspect physical site and operations.\n2. Execute a registered legal partnership deed via bank channels.");
 
         return new DeepInvestigationResult(
             MarkdownReport: md.ToString(),
@@ -398,8 +391,8 @@ Generate a complete, deeply structured JSON:
             UpdatedShariahStatus: shariah,
             RedFlags: redFlags,
             VerifiedClaims: verifiedClaims,
-            RecommendationSummary: risk == "SCAM" ? "🚨 নিশ্চিত স্ক্যাম সতর্কবার্তা: বিনিয়োগ থেকে ১০০% দূরে থাকুন।" : "⚠️ গভীর যাচাই ব্যতিরেকে অর্থ প্রদান স্থগিত রাখুন।",
-            ActionPlan: "বিস্তারিত ফরেনসিক প্রতিবেদন ও অ্যাকশন পয়েন্ট অনুসরণ করুন।"
+            RecommendationSummary: risk == "SCAM" ? "Scam Alert: Avoid investing." : "High Risk: Hold funds until independently verified.",
+            ActionPlan: "Follow the verification steps in the forensic report."
         );
     }
 
