@@ -40,16 +40,6 @@ public sealed class CalendarController : ControllerBase
 
         var events = await q.ToListAsync(ct);
 
-        if (!events.Any())
-        {
-            IQueryable<CalendarEvent> fallbackQ = _db.Set<CalendarEvent>().AsNoTracking().IgnoreQueryFilters();
-            if (!string.IsNullOrWhiteSpace(from))
-                fallbackQ = fallbackQ.Where(e => string.Compare(e.Date, from) >= 0);
-            if (!string.IsNullOrWhiteSpace(to))
-                fallbackQ = fallbackQ.Where(e => string.Compare(e.Date, to) <= 0);
-            events = await fallbackQ.ToListAsync(ct);
-        }
-
         return Ok(events);
     }
 

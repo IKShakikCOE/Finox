@@ -142,12 +142,6 @@ public sealed class DashboardController : ControllerBase
         var accounts = await accQuery.ToListAsync(ct);
         var transactions = await txnQuery.ToListAsync(ct);
 
-        if (!accounts.Any() && !transactions.Any())
-        {
-            accounts = await _db.Set<Account>().AsNoTracking().IgnoreQueryFilters().ToListAsync(ct);
-            transactions = await _db.Set<Transaction>().AsNoTracking().IgnoreQueryFilters().ToListAsync(ct);
-        }
-
         // Calculate total balance from transactions to ensure it perfectly matches the ledger
         var totalIncome = transactions.Where(t => t.Type == FlowType.INCOME).Sum(t => t.Amount);
         var totalExpense = transactions.Where(t => t.Type == FlowType.EXPENSE).Sum(t => t.Amount);
@@ -344,21 +338,6 @@ public sealed class DashboardController : ControllerBase
             });
         }
 
-        if (!notificationsList.Any())
-        {
-            notificationsList.Add(new
-            {
-                id = notifId++,
-                type = "system",
-                title = "Financial Overview",
-                message = "All account balances and transactions are synchronized.",
-                timeGroup = "TODAY",
-                icon = "pi pi-check-circle",
-                bgClass = "bg-blue-100 dark:bg-blue-400/10",
-                iconClass = "text-blue-500"
-            });
-        }
-
         return notificationsList;
     }
 
@@ -546,10 +525,6 @@ public sealed class DashboardController : ControllerBase
         if (!_user.IsAuthenticated) campaignQuery = campaignQuery.IgnoreQueryFilters();
 
         var campaigns = await campaignQuery.ToListAsync(ct);
-        if (!campaigns.Any())
-        {
-            campaigns = await _investmentDb.Campaigns.AsNoTracking().IgnoreQueryFilters().ToListAsync(ct);
-        }
 
         var totalSpent = campaigns.Sum(c => c.Spent ?? 0);
         var totalRevenue = campaigns.Sum(c => c.Revenue ?? 0);
@@ -634,25 +609,6 @@ public sealed class DashboardController : ControllerBase
                 color = e.Color
             })
             .ToListAsync(ct);
-
-        if (!events.Any())
-        {
-            events = await _calendarDb.CalendarEvents.AsNoTracking().IgnoreQueryFilters()
-                .Where(e => e.Date.CompareTo(today) >= 0)
-                .OrderBy(e => e.Date)
-                .Take(5)
-                .Select(e => new
-                {
-                    id = e.Id,
-                    title = e.Title,
-                    date = e.Date,
-                    time = e.Time,
-                    type = e.Type,
-                    description = e.Description,
-                    color = e.Color
-                })
-                .ToListAsync(ct);
-        }
 
         return events;
     }
