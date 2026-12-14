@@ -14,6 +14,7 @@ public sealed class DeepInvestigatorService : IDeepInvestigatorService
     private readonly HttpClient _httpClient;
     private readonly ILogger<DeepInvestigatorService> _logger;
     private readonly string? _geminiApiKey;
+    private readonly string _geminiModel;
 
     public DeepInvestigatorService(
         HttpClient httpClient,
@@ -23,6 +24,8 @@ public sealed class DeepInvestigatorService : IDeepInvestigatorService
         _httpClient = httpClient;
         _logger = logger;
         _geminiApiKey = configuration["Gemini:ApiKey"];
+        var configuredModel = configuration["Gemini:Model"];
+        _geminiModel = string.IsNullOrWhiteSpace(configuredModel) ? "gemini-3.5-flash-lite" : configuredModel.Trim();
     }
 
     public async Task<DeepInvestigationResult> ConductDeepInvestigationAsync(
@@ -246,7 +249,7 @@ Generate a structured JSON response in concise English:
   ""actionPlan"": ""Short step-by-step action guidance in English""
 }}";
 
-        var url = $"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={_geminiApiKey}";
+        var url = $"https://generativelanguage.googleapis.com/v1beta/models/{_geminiModel}:generateContent?key={_geminiApiKey}";
         var payload = new
         {
             contents = new[] { new { parts = new[] { new { text = prompt } } } },

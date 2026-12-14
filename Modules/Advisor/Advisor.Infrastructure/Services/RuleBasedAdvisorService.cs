@@ -47,7 +47,7 @@ public sealed class RuleBasedAdvisorService : IAdvisorService
         return assistantMsg;
     }
 
-    private static string GenerateReply(string message)
+    internal static string GenerateReply(string message)
     {
         var lower = message.ToLowerInvariant();
         bool isBengali = System.Text.RegularExpressions.Regex.IsMatch(message, @"[\u0980-\u09FF]") ||

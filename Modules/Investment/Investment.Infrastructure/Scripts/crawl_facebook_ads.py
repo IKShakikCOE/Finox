@@ -40,7 +40,7 @@ def extract_url(text, links):
     m = re.search(r'https?://[^\s<>"]+', text)
     return m.group(0).rstrip('.,)]') if m else None
 
-def scrape_ads(keywords=None, target_count=30):
+def scrape_ads(keywords=None, target_count=6):
     if not keywords:
         keywords = DEFAULT_KEYWORDS
 
@@ -65,8 +65,9 @@ def scrape_ads(keywords=None, target_count=30):
                 page.goto(url, wait_until="domcontentloaded", timeout=40000)
                 page.wait_for_timeout(6000)
 
-                # Scroll 4 times to trigger infinite scroll
-                for _ in range(4):
+                # Scroll to trigger infinite scroll
+                scroll_steps = 2 if target_count <= 6 else 4
+                for _ in range(scroll_steps):
                     page.mouse.wheel(0, 1500)
                     page.wait_for_timeout(1800)
 
@@ -146,10 +147,10 @@ def scrape_ads(keywords=None, target_count=30):
 
         browser.close()
 
-    return list(collected_ads.values())
+    return list(collected_ads.values())[:target_count]
 
 if __name__ == "__main__":
-    count = 25
+    count = 6
     keywords = None
 
     if len(sys.argv) > 1 and sys.argv[1].isdigit():

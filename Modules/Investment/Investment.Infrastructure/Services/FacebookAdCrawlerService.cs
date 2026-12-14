@@ -14,6 +14,7 @@ public sealed class FacebookAdCrawlerService : IFacebookAdCrawlerService
     private readonly string? _metaAccessToken;
 
     private readonly bool _useFallback;
+    private const int MaxCrawledAds = 6;
 
     private static readonly string[] DefaultKeywords = new[]
     {
@@ -80,8 +81,9 @@ public sealed class FacebookAdCrawlerService : IFacebookAdCrawlerService
             var realAds = await RunPlaywrightCrawlerAsync(keywords, ct);
             if (realAds != null && realAds.Count > 0)
             {
-                _logger.LogInformation("Successfully crawled {Count} REAL active Facebook ads from Meta Ad Library with direct IDs and URLs.", realAds.Count);
-                return realAds;
+                var limitedRealAds = realAds.Take(MaxCrawledAds).ToList();
+                _logger.LogInformation("Successfully crawled {Count} REAL active Facebook ads from Meta Ad Library with direct IDs and URLs.", limitedRealAds.Count);
+                return limitedRealAds;
             }
         }
         catch (Exception ex)
@@ -119,7 +121,7 @@ public sealed class FacebookAdCrawlerService : IFacebookAdCrawlerService
             uniqueAds = GetRealisticSimulatedAds();
         }
 
-        return uniqueAds;
+        return uniqueAds.Take(MaxCrawledAds).ToList();
     }
 
     private async Task<List<FacebookAdSummary>?> RunPlaywrightCrawlerAsync(
@@ -140,7 +142,7 @@ public sealed class FacebookAdCrawlerService : IFacebookAdCrawlerService
             return null;
         }
 
-        int targetCount = 30;
+        int targetCount = MaxCrawledAds;
         var firstKw = keywords?.FirstOrDefault();
         var scriptArgs = string.IsNullOrWhiteSpace(firstKw)
             ? $"\"{scriptPath}\" {targetCount}"
@@ -236,7 +238,7 @@ public sealed class FacebookAdCrawlerService : IFacebookAdCrawlerService
         // 1. Try Meta Graph API if Access Token is provided
         if (!string.IsNullOrWhiteSpace(_metaAccessToken))
         {
-            var graphUrl = $"https://graph.facebook.com/v19.0/ads_archive?ad_reached_countries=['BD']&ad_type=ALL&search_terms={Uri.EscapeDataString(keyword)}&fields=id,ad_creative_bodies,page_name,page_id,ad_delivery_start_time&limit=25&access_token={_metaAccessToken}";
+            var graphUrl = $"https://graph.facebook.com/v19.0/ads_archive?ad_reached_countries=['BD']&ad_type=ALL&search_terms={Uri.EscapeDataString(keyword)}&fields=id,ad_creative_bodies,page_name,page_id,ad_delivery_start_time&limit=6&access_token={_metaAccessToken}";
             try
             {
                 var response = await _httpClient.GetAsync(graphUrl, ct);

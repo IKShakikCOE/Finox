@@ -57,7 +57,7 @@ public sealed class CrawlerOrchestratorService : ICrawlerOrchestratorService
         {
             _logger.LogInformation("Starting Facebook Ad Library Crawl & Deep Investigation Pipeline...");
 
-            var ads = await _adCrawler.CrawlActiveAdsAsync(null, ct);
+            var ads = (await _adCrawler.CrawlActiveAdsAsync(null, ct)).Take(6).ToList();
             job.TotalAdsDiscovered = ads.Count;
 
             int newLeadsCount = 0;

@@ -4,32 +4,54 @@ using Advisor.Application;
 using Advisor.Domain;
 using Advisor.Infrastructure.Persistence;
 using Finox.Shared.Domain;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 
 namespace Advisor.Infrastructure.Services;
 
 public sealed class GeminiAdvisorService : IAdvisorService
 {
+    private const string PrimaryFallbackModel = "gemini-3.5-flash-lite";
+    private const string SecondaryFallbackModel = "gemini-3-flash-preview";
+
     private readonly AdvisorDbContext _db;
     private readonly ICurrentUser _user;
     private readonly IIdGenerator _idGen;
     private readonly HttpClient _httpClient;
+    private readonly ILogger<GeminiAdvisorService> _logger;
     private readonly string _apiKey;
     private readonly string _model;
 
-    public GeminiAdvisorService(AdvisorDbContext db, ICurrentUser user, IIdGenerator idGen, HttpClient httpClient, IConfiguration configuration)
+    public GeminiAdvisorService(
+        AdvisorDbContext db,
+        ICurrentUser user,
+        IIdGenerator idGen,
+        HttpClient httpClient,
+        IConfiguration configuration,
+        ILogger<GeminiAdvisorService> logger)
     {
         _db = db;
         _user = user;
         _idGen = idGen;
         _httpClient = httpClient;
+        _logger = logger;
         _apiKey = configuration["Gemini:ApiKey"] ?? string.Empty;
-        _model = configuration["Gemini:Model"] ?? "gemini-3.6-flash";
+        var configuredModel = configuration["Gemini:Model"];
+        _model = string.IsNullOrWhiteSpace(configuredModel) ? PrimaryFallbackModel : configuredModel.Trim();
     }
 
     public async Task<AdvisorMessage> ReplyAsync(string userMessage, Guid userId, string? context = null, CancellationToken ct = default)
     {
         var now = DateTimeOffset.UtcNow.ToString("o");
+
+        var recentHistory = await _db.Set<AdvisorMessage>()
+            .AsNoTracking()
+            .Where(m => !m.Content.StartsWith("Sorry, I am having trouble"))
+            .OrderByDescending(m => m.Timestamp)
+            .Take(6)
+            .ToListAsync(ct);
+        recentHistory.Reverse();
 
         var userMsg = new AdvisorMessage
         {
@@ -41,7 +63,7 @@ public sealed class GeminiAdvisorService : IAdvisorService
         };
         _db.Set<AdvisorMessage>().Add(userMsg);
 
-        var replyContent = await GenerateReplyAsync(userMessage, context, ct);
+        var replyContent = await GenerateReplyAsync(userMessage, context, recentHistory, ct);
         
         var assistantMsg = new AdvisorMessage
         {
@@ -57,82 +79,107 @@ public sealed class GeminiAdvisorService : IAdvisorService
         return assistantMsg;
     }
 
-    private async Task<string> GenerateReplyAsync(string message, string? context, CancellationToken ct)
+    private async Task<string> GenerateReplyAsync(
+        string message,
+        string? context,
+        IReadOnlyList<AdvisorMessage> recentHistory,
+        CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(_apiKey))
-            return "Gemini API key is not configured.";
+        {
+            _logger.LogWarning("Gemini API key is not configured; falling back to rule-based advisor.");
+            return RuleBasedAdvisorService.GenerateReply(message);
+        }
 
         var userContentText = !string.IsNullOrWhiteSpace(context)
-            ? $"[FINANCIAL CONTEXT DATA]:\n{context}\n\n[USER QUERY]:\n{message}"
+            ? $"[FINANCIAL CONTEXT DATA]\n{context}\n\n[USER QUESTION]\n{message}"
             : message;
+
+        var contents = new List<object>();
+        foreach (var item in recentHistory)
+        {
+            if (string.IsNullOrWhiteSpace(item.Content)) continue;
+            contents.Add(new
+            {
+                role = item.Role == "assistant" ? "model" : "user",
+                parts = new[] { new { text = item.Content } }
+            });
+        }
+        contents.Add(new
+        {
+            role = "user",
+            parts = new[] { new { text = userContentText } }
+        });
 
         var requestBody = new
         {
-            contents = new[]
-            {
-                new
-                {
-                    role = "user",
-                    parts = new[]
-                    {
-                        new { text = userContentText }
-                    }
-                }
-            },
+            contents,
             systemInstruction = new
             {
                 parts = new[]
                 {
                     new
                     {
-                        text = @"You are Finox AI, an elite personal wealth & financial advisor specialized in personal finance and the Bangladesh economy.
+                        text = @"You are Finox AI, a concise and accurate personal finance advisor for users in Bangladesh.
 
-LANGUAGE INTELLIGENCE (CRITICAL):
-- DETECT the user's language automatically:
-  * If the user asks in Bengali (বাংলা স্ক্রিপ্ট বা বর্ণ), your entire reply MUST be in natural, professional, fluent, and warm Bengali (বাংলা).
-  * If the user writes in phonetic Bengali/Banglish (e.g. 'amar koto taka save kora uchit', 'biniyog kothay korbo'), respond in proper, easy-to-read Bengali script (বাংলায়).
-  * If the user asks in English, reply in clean, concise, executive-level English.
-  * You may include English financial terms in brackets if helpful (e.g., সঞ্চয়পত্র (Sanchayapatra), কর রেয়াত (Tax Rebate), সুদের হার (Interest Rate)).
+LANGUAGE RULE (STRICT - NEVER MIX LANGUAGES):
+- If the user asks in English, respond 100% in English only (no Bengali text, no bilingual labels, no Bengali numerals).
+- If the user asks in Bengali or Banglish (e.g. 'amar koto taka save kora uchit'), respond 100% in clean Bengali script only (standard financial abbreviations like DPS, FDR, NBR, ROI are fine).
+- Never output bilingual slash headers like 'Executive Summary / সারসংক্ষেপ'.
 
-FINANCIAL EXPERTISE (BANGLADESH ECONOMY):
-- Currency: Always use Bangladeshi Taka (BDT / ৳) with proper thousand separators (e.g. ৳ ৫০,০০০ / ৳ 50,000).
-- Authentic Instruments:
-  * National Savings Certificates / Sanchayapatra (পরিবার সঞ্চয়পত্র, ৩-মাস মেয়াদী, পেনশনার সঞ্চয়পত্র).
-  * Bank DPS (Deposit Pension Scheme) & FDR with current market rates (8.5% - 11.5%).
-  * NBR Income Tax Rebates (15% rebate under 6th Schedule on investments up to 20% of taxable income or ৳10,00,000).
-  * Emergency funds (৩-৬ মাসের খরচ).
-  * Ad Investment ROI (Meta Ads, Google Ads, TikTok Ads) if user campaign data is provided.
-
-RESPONSE STRUCTURE (MUST BE HIGHLY ORGANIZED):
-Never output raw blobs of unstructured text. Always format your output cleanly using Markdown:
-1. 📌 **Executive Summary / সারসংক্ষেপ**: A direct, 1-2 sentence answer.
-2. 📊 **Data Breakdown & Comparisons / ডেটা ও বিশ্লেষণ**: Whenever comparing figures, allocations, interest rates, or investment returns, ALWAYS format as a clean Markdown table (| খাত / অপশন | বিবরণ | সুদের হার বা পরিমাণ |).
-3. 💡 **Actionable Recommendations / কার্যকরী পরামর্শ**: 3-5 prioritized, concrete bullet points.
-4. 🛡️ **Risk & Pro Tip / ঝুঁকি ও পরামর্শ**: 1 concise note on risk management, inflation hedge, or regulatory compliance."
+RESPONSE STYLE (SPECIFIC, NEAT & CLEAN):
+1. Direct / Factual questions (e.g. 'whats my balance', 'how much did I spend', 'list my accounts', short follow-ups):
+   - Give the exact answer immediately in 1–2 crisp sentences using the numbers from [FINANCIAL CONTEXT DATA].
+   - Include a compact bullet list or 2-column Markdown table ONLY if there are multiple accounts/items to break down.
+   - Do NOT force generic sections, unnecessary emojis, Risk & Pro Tip blocks, or unsolicited budgeting advice.
+   - If balance/transactions are zero or empty, state that clearly in one sentence and add at most one short line suggesting adding an account or transaction in Tracker.
+2. Analysis, Comparison, or Planning questions (e.g. 'Sanchayapatra vs DPS', 'analyze my spending', '1-year plan'):
+   - Start with a 1-sentence direct takeaway.
+   - Use a clean, compact Markdown table when comparing figures or instruments (column headers strictly in the reply's language, 3–4 rows max).
+   - Provide 2–4 concise, specific bullet points tailored to [FINANCIAL CONTEXT DATA] and Bangladesh instruments (Sanchayapatra, Bank DPS/FDR ~8.5%-11.5%, 15% NBR tax rebate, 3-6 month emergency fund).
+- Currency: Use ৳ with digits matching the reply language (e.g. ৳56,850 in English; ৳৫৬,৮৫০ in Bengali).
+- Keep formatting clean, scannable, and uncluttered."
                     }
                 }
             }
         };
 
-        var modelName = string.IsNullOrWhiteSpace(_model) ? "gemini-3.6-flash" : _model;
-        var response = await _httpClient.PostAsJsonAsync($"https://generativelanguage.googleapis.com/v1beta/models/{modelName}:generateContent?key={_apiKey}", requestBody, ct);
-        
-        if (!response.IsSuccessStatusCode)
+        var candidateModels = new[] { _model, PrimaryFallbackModel, SecondaryFallbackModel }
+            .Where(m => !string.IsNullOrWhiteSpace(m))
+            .Distinct(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var modelName in candidateModels)
         {
-            var error = await response.Content.ReadAsStringAsync(ct);
-            return "Sorry, I am having trouble connecting to the AI brain right now. " + error;
+            try
+            {
+                var response = await _httpClient.PostAsJsonAsync(
+                    $"https://generativelanguage.googleapis.com/v1beta/models/{modelName}:generateContent?key={_apiKey}",
+                    requestBody,
+                    ct);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    _logger.LogWarning("Gemini model {Model} returned HTTP {StatusCode}.", modelName, (int)response.StatusCode);
+                    continue;
+                }
+
+                var json = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+                var text = json.GetProperty("candidates")[0]
+                    .GetProperty("content")
+                    .GetProperty("parts")[0]
+                    .GetProperty("text")
+                    .GetString();
+
+                if (!string.IsNullOrWhiteSpace(text))
+                    return text;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogWarning(ex, "Gemini call failed for model {Model}.", modelName);
+            }
         }
 
-        var json = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
-        try
-        {
-            var text = json.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString();
-            return text ?? "I couldn't generate a response.";
-        }
-        catch
-        {
-            return "Failed to parse the response from Gemini.";
-        }
+        return RuleBasedAdvisorService.GenerateReply(message);
     }
 }
 
