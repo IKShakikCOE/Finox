@@ -9,7 +9,8 @@ public static class NewsSeeder
     {
         if (db is not NewsDbContext newsDb) return;
 
-        if (await newsDb.Articles.AnyAsync()) return;
+        var existingTitles = (await newsDb.Articles.Select(a => a.Title).ToListAsync())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         var articles = new List<Article>
         {
@@ -112,10 +113,34 @@ Doing well with money has a little to do with how smart you are and a lot to do 
                 Tags = new() { "Financial Literacy", "Behavioral Finance", "Scam Prevention" },
                 Image = "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=800",
                 Featured = false
+            },
+            new()
+            {
+                Id = Guid.NewGuid(),
+                Category = "Books",
+                Title = "Book Review: Rich Dad Poor Dad & The Intelligent Investor",
+                Excerpt = "Key takeaways on asset-building, margin of safety, and building passive cashflow streams.",
+                Content = @"## Book Review Summary
+Robert Kiyosaki's *Rich Dad Poor Dad* and Benjamin Graham's *The Intelligent Investor* form the foundation of modern personal finance.
+
+### Core Lessons:
+1. **Assets vs. Liabilities:** Focus on acquiring cash-flowing assets rather than lifestyle liabilities.
+2. **Margin of Safety:** Always verify underlying fundamentals before deploying capital.
+3. **Long-Term Compounding:** Consistency beats speculation.",
+                Author = "Finox Editorial",
+                Date = "October 2026",
+                ReadTime = "4 min read",
+                Tags = new() { "Book Review", "Investing", "Wealth Building" },
+                Image = "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=800",
+                Featured = false
             }
         };
 
-        await newsDb.Articles.AddRangeAsync(articles);
-        await newsDb.SaveChangesAsync();
+        var newArticles = articles.Where(a => !existingTitles.Contains(a.Title)).ToList();
+        if (newArticles.Count > 0)
+        {
+            await newsDb.Articles.AddRangeAsync(newArticles);
+            await newsDb.SaveChangesAsync();
+        }
     }
 }
