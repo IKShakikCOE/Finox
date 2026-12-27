@@ -39,30 +39,7 @@ public static class DatabaseInitializationExtensions
             Console.WriteLine($"Database initialization check: {ex.Message}");
         }
 
-        // Detect old PascalCase column schema and drop ALL public tables if found.
-        {
-            var conn = dbContexts[0].Database.GetDbConnection();
-            if (conn.State != System.Data.ConnectionState.Open)
-                await conn.OpenAsync();
-
-            using var checkCmd = conn.CreateCommand();
-            checkCmd.CommandText = "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND column_name = 'Id');";
-            var hasPascalCaseColumns = (bool?)(await checkCmd.ExecuteScalarAsync()) ?? false;
-
-            if (hasPascalCaseColumns)
-            {
-                Console.WriteLine("Detected old PascalCase column schema. Dropping all tables for snake_case migration...");
-                using var dropCmd = conn.CreateCommand();
-                dropCmd.CommandText = @"
-                    DO $$ DECLARE r RECORD;
-                    BEGIN
-                        FOR r IN (SELECT tablename FROM pg_tables WHERE schemaname = 'public') LOOP
-                            EXECUTE 'DROP TABLE IF EXISTS ""' || r.tablename || '"" CASCADE';
-                        END LOOP;
-                    END $$;";
-                await dropCmd.ExecuteNonQueryAsync();
-            }
-        }
+        // Legacy destructive DROP TABLE migration removed to protect persistent data in all environments.
 
         // For each DbContext, generate the full creation script, split it into individual statements, and execute each one.
         foreach (var db in dbContexts)
