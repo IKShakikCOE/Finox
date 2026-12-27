@@ -144,6 +144,7 @@ public sealed class UserController : ControllerBase
                 OwnerId = _user.Id,
                 Email = _user.Email,
                 FullName = _user.FullName ?? _user.Username,
+                Country = "Bangladesh",
                 JoinDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
                 Currency = "BDT",
                 Language = "English",
