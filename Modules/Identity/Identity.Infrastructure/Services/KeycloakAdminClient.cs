@@ -59,6 +59,13 @@ public sealed class KeycloakAdminClient : IKeycloakAdminClient
             throw new ConflictException($"A user with username '{request.Username}' or email '{request.Email}' already exists.");
         }
 
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+        {
+            var errMessage = await ReadKeycloakErrorAsync(response, "Invalid registration details. Check password policy and required fields.", ct);
+            _logger.LogWarning("Keycloak rejected user creation with 400: {Message}", errMessage);
+            throw new ValidationException(errMessage);
+        }
+
         response.EnsureSuccessStatusCode();
 
         var location = response.Headers.Location?.ToString();
@@ -82,6 +89,12 @@ public sealed class KeycloakAdminClient : IKeycloakAdminClient
         message.Headers.Authorization = new("Bearer", _adminToken);
 
         using var response = await _http.SendAsync(message, ct);
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+        {
+            var errMessage = await ReadKeycloakErrorAsync(response, "Unable to send password reset email. Verify SMTP email settings in Keycloak.", ct);
+            _logger.LogWarning("Keycloak rejected password reset email with 400: {Message}", errMessage);
+            throw new ValidationException(errMessage);
+        }
         response.EnsureSuccessStatusCode();
     }
 
@@ -116,7 +129,36 @@ public sealed class KeycloakAdminClient : IKeycloakAdminClient
         message.Headers.Authorization = new("Bearer", _adminToken);
 
         using var response = await _http.SendAsync(message, ct);
+        if (response.StatusCode == HttpStatusCode.BadRequest)
+        {
+            var errMessage = await ReadKeycloakErrorAsync(response, "The new password does not meet the password policy.", ct);
+            _logger.LogWarning("Keycloak rejected password update with 400: {Message}", errMessage);
+            throw new ValidationException(errMessage);
+        }
         response.EnsureSuccessStatusCode();
+    }
+
+    private static async Task<string> ReadKeycloakErrorAsync(HttpResponseMessage response, string fallback, CancellationToken ct)
+    {
+        try
+        {
+            var body = await response.Content.ReadAsStringAsync(ct);
+            if (string.IsNullOrWhiteSpace(body)) return fallback;
+
+            using var doc = JsonDocument.Parse(body);
+            var root = doc.RootElement;
+            if (root.TryGetProperty("errorMessage", out var msg) && msg.ValueKind == JsonValueKind.String)
+                return msg.GetString() ?? fallback;
+            if (root.TryGetProperty("error_description", out var desc) && desc.ValueKind == JsonValueKind.String)
+                return desc.GetString() ?? fallback;
+            if (root.TryGetProperty("error", out var err) && err.ValueKind == JsonValueKind.String)
+                return err.GetString() ?? fallback;
+            return fallback;
+        }
+        catch
+        {
+            return fallback;
+        }
     }
 
     public async Task<string?> FindUserIdByEmailAsync(string email, CancellationToken ct)

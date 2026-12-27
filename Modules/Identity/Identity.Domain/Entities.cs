@@ -95,7 +95,7 @@ public sealed class KeycloakOptions
     public string ClientId { get; set; } = "finox-app";
     public string? Audience { get; set; }
     public bool RequireHttpsMetadata { get; set; } = true;
-    public string AdminClientId { get; set; }
+    public string AdminClientId { get; set; } = string.Empty;
     public string AdminClientSecret { get; set; } = string.Empty;
 
     public string Authority => $"{BaseUrl.TrimEnd('/')}/realms/{Realm}";
