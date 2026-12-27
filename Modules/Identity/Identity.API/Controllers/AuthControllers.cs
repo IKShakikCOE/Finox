@@ -138,7 +138,17 @@ public sealed class UserController : ControllerBase
         var profile = await _db.Set<UserProfile>().FirstOrDefaultAsync(ct);
         if (profile is null)
         {
-            profile = new UserProfile { Id = _idGen.NewId(), OwnerId = _user.Id, Email = _user.Email, FullName = _user.FullName };
+            profile = new UserProfile
+            {
+                Id = _idGen.NewId(),
+                OwnerId = _user.Id,
+                Email = _user.Email,
+                FullName = _user.FullName ?? _user.Username,
+                JoinDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+                Currency = "BDT",
+                Language = "English",
+                Timezone = "Asia/Dhaka"
+            };
             _db.Set<UserProfile>().Add(profile);
             await _db.SaveChangesAsync(ct);
         }
