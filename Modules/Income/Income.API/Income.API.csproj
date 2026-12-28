@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\Messaging.Application\Messaging.Application.csproj" />
-    <ProjectReference Include="..\Messaging.Infrastructure\Messaging.Infrastructure.csproj" />
+    <ProjectReference Include="..\Income.Application\Income.Application.csproj" />
+    <ProjectReference Include="..\Income.Infrastructure\Income.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\Shared\Finox.Shared.API\Finox.Shared.API.csproj" />
   </ItemGroup>
 

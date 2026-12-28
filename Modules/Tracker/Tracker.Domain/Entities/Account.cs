@@ -2,10 +2,7 @@ using Finox.Shared.Domain;
 
 namespace Tracker.Domain;
 
-/// <summary>
-/// User's financial account with enum-typed account kind and proper decimal precision.
-/// Required: name, type, balance. Currency defaults to BDT.
-/// </summary>
+/// <summary>User's financial account mapped to <c>tracker.financial_accounts</c>.</summary>
 public sealed class Account : IOwnedEntity
 {
     public Guid Id { get; set; }
@@ -20,7 +17,6 @@ public sealed class Account : IOwnedEntity
     public string? Color { get; set; }
     public bool IsActive { get; set; } = true;
 
-    /// <summary>Transactions linked to this account.</summary>
     public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

@@ -23,10 +23,27 @@ public class IdentityDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.HasDefaultSchema("identity");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(IdentityDbContext).Assembly);
 
-        modelBuilder.Entity<UserProfile>().ToTable("user_profiles");
-        modelBuilder.Entity<UserSettings>().ToTable("user_settings");
+        modelBuilder.Entity<UserProfile>(e =>
+        {
+            e.ToTable("user_profiles");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.OwnerId).IsRequired();
+            e.Property(x => x.Country).IsRequired().HasDefaultValue("Bangladesh");
+        });
+
+        modelBuilder.Entity<UserSettings>(e =>
+        {
+            e.ToTable("user_settings");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.OwnerId).IsRequired();
+            e.Property(x => x.Currency).HasMaxLength(3).IsRequired().HasDefaultValue("BDT");
+            e.Property(x => x.Language).IsRequired().HasDefaultValue("en");
+            e.Property(x => x.DateFormat).IsRequired().HasDefaultValue("YYYY-MM-DD");
+            e.Property(x => x.Timezone).IsRequired().HasDefaultValue("Asia/Dhaka");
+        });
 
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {
@@ -35,21 +52,11 @@ public class IdentityDbContext : DbContext
                 var parameter = Expression.Parameter(entityType.ClrType, "e");
                 var ownerProperty = Expression.Property(parameter, nameof(IOwnedEntity.OwnerId));
                 var currentOwner = Expression.Property(Expression.Constant(this), nameof(CurrentOwnerId));
-                var body = Expression.Equal(ownerProperty, currentOwner);
+                var body = Expression.AndAlso(
+                    Expression.NotEqual(ownerProperty, Expression.Constant(null, typeof(Guid?))),
+                    Expression.Equal(ownerProperty, currentOwner));
                 modelBuilder.Entity(entityType.ClrType).HasQueryFilter(Expression.Lambda(body, parameter));
             }
         }
-
-        // Configure UserSettings JSON columns
-        modelBuilder.Entity<UserSettings>(b =>
-        {
-            b.OwnsOne(s => s.Notifications, n => n.ToJson());
-            b.OwnsOne(s => s.Privacy, p => p.ToJson());
-            b.OwnsOne(s => s.Display, d => d.ToJson());
-        });
     }
 }
-
-
-
-

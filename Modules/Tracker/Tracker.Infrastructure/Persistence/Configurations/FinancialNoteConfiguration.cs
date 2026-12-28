@@ -11,6 +11,9 @@ public sealed class FinancialNoteConfiguration : IEntityTypeConfiguration<Financ
         builder.ToTable("financial_notes");
 
         builder.HasKey(n => n.Id);
+        builder.Property(n => n.OwnerId).IsRequired();
+        builder.Property(n => n.Category).HasConversion<string>().IsRequired();
+        builder.Property(n => n.Priority).HasConversion<string>().IsRequired();
         builder.Property(n => n.Title).IsRequired().HasMaxLength(200);
         builder.Property(n => n.Content).IsRequired().HasMaxLength(5000);
 

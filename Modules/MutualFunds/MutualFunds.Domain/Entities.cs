@@ -30,6 +30,7 @@ public sealed class MutualFund : IEntity
 public sealed class AMCProfile : IEntity
 {
     public Guid Id { get; set; }
+    public Guid? AmcId { get; set; }
     public string Name { get; set; } = string.Empty;
     public int? Established { get; set; }
     public string? PaidUpCapital { get; set; }

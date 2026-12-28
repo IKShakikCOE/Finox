@@ -22,24 +22,53 @@ public class InvestmentDbContext : DbContext
     public DbSet<CrawlJobRecord> CrawlJobRecords => Set<CrawlJobRecord>();
 
     public Guid? CurrentOwnerId => _currentUser.IsAuthenticated ? _currentUser.Id : null;
-    public string CurrentUsername => _currentUser.IsAuthenticated ? (_currentUser.Username ?? string.Empty) : string.Empty;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.HasDefaultSchema("investment");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(InvestmentDbContext).Assembly);
 
-        modelBuilder.Entity<Campaign>().ToTable("campaigns");
-        modelBuilder.Entity<Platform>().ToTable("platforms");
-        modelBuilder.Entity<InvestmentLead>().ToTable("investment_leads");
-        modelBuilder.Entity<AuditReport>().ToTable("investment_audit_reports");
-        modelBuilder.Entity<CrawlJobRecord>().ToTable("investment_crawl_jobs");
+        modelBuilder.Entity<Campaign>(e =>
+        {
+            e.ToTable("ad_campaigns");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Budget).HasPrecision(18, 2);
+            e.Property(x => x.Spent).HasPrecision(18, 2);
+            e.Property(x => x.Revenue).HasPrecision(18, 2);
+        });
 
-        modelBuilder.Entity<InvestmentLead>()
-            .HasOne(l => l.AuditReport)
-            .WithOne()
-            .HasForeignKey<AuditReport>(r => r.InvestmentLeadId)
-            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<Platform>(e =>
+        {
+            e.ToTable("ad_platforms");
+            e.HasKey(x => x.Id);
+        });
+
+        modelBuilder.Entity<InvestmentLead>(e =>
+        {
+            e.ToTable("leads");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.MinimumInvestment).HasPrecision(18, 2);
+            e.Property(x => x.PromisedMonthlyReturnPercent).HasPrecision(6, 3);
+            e.HasOne(l => l.AuditReport)
+                .WithOne()
+                .HasForeignKey<AuditReport>(r => r.InvestmentLeadId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<AuditReport>(e =>
+        {
+            e.ToTable("audit_reports");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.RedFlagsJson).HasColumnType("jsonb");
+            e.Property(x => x.VerifiedClaimsJson).HasColumnType("jsonb");
+        });
+
+        modelBuilder.Entity<CrawlJobRecord>(e =>
+        {
+            e.ToTable("crawl_jobs");
+            e.HasKey(x => x.Id);
+        });
 
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {
@@ -61,5 +90,3 @@ public class InvestmentDbContext : DbContext
         }
     }
 }
-
-

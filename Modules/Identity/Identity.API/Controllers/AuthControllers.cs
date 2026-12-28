@@ -135,7 +135,7 @@ public sealed class UserController : ControllerBase
     [HttpGet("profile")]
     public async Task<ActionResult<UserProfile>> GetProfile(CancellationToken ct)
     {
-        var profile = await _db.Set<UserProfile>().FirstOrDefaultAsync(ct);
+        var profile = await _db.UserProfiles.FirstOrDefaultAsync(ct);
         if (profile is null)
         {
             profile = new UserProfile
@@ -145,12 +145,10 @@ public sealed class UserController : ControllerBase
                 Email = _user.Email,
                 FullName = _user.FullName ?? _user.Username,
                 Country = "Bangladesh",
-                JoinDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
-                Currency = "BDT",
-                Language = "English",
-                Timezone = "Asia/Dhaka"
+                JoinDate = DateOnly.FromDateTime(DateTime.UtcNow),
+                CreatedAt = DateTime.UtcNow
             };
-            _db.Set<UserProfile>().Add(profile);
+            _db.UserProfiles.Add(profile);
             await _db.SaveChangesAsync(ct);
         }
         return Ok(profile);
@@ -159,28 +157,40 @@ public sealed class UserController : ControllerBase
     [HttpPut("profile")]
     public async Task<ActionResult<UserProfile>> UpdateProfile([FromBody] UserProfile input, CancellationToken ct)
     {
-        var existing = await _db.Set<UserProfile>().FirstOrDefaultAsync(ct);
+        var existing = await _db.UserProfiles.FirstOrDefaultAsync(ct);
         if (existing is null)
         {
-            input.Id = _idGen.NewId();
-            input.OwnerId = _user.Id;
-            _db.Set<UserProfile>().Add(input);
+            var created = new UserProfile
+            {
+                Id = _idGen.NewId(),
+                OwnerId = _user.Id,
+                FullName = input.FullName,
+                Email = string.IsNullOrWhiteSpace(input.Email) ? _user.Email : input.Email.Trim(),
+                Phone = input.Phone,
+                Avatar = input.Avatar,
+                Designation = input.Designation,
+                Company = input.Company,
+                Address = input.Address,
+                City = input.City,
+                Country = string.IsNullOrWhiteSpace(input.Country) ? "Bangladesh" : input.Country.Trim(),
+                JoinDate = DateOnly.FromDateTime(DateTime.UtcNow),
+                CreatedAt = DateTime.UtcNow
+            };
+            _db.UserProfiles.Add(created);
             await _db.SaveChangesAsync(ct);
-            return Ok(input);
+            return Ok(created);
         }
 
         if (input.FullName is not null) existing.FullName = input.FullName;
-        if (input.Email is not null) existing.Email = input.Email;
+        if (input.Email is not null) existing.Email = string.IsNullOrWhiteSpace(input.Email) ? null : input.Email.Trim();
         if (input.Phone is not null) existing.Phone = input.Phone;
         if (input.Avatar is not null) existing.Avatar = input.Avatar;
         if (input.Designation is not null) existing.Designation = input.Designation;
         if (input.Company is not null) existing.Company = input.Company;
         if (input.Address is not null) existing.Address = input.Address;
         if (input.City is not null) existing.City = input.City;
-        if (input.Country is not null) existing.Country = input.Country;
-        if (input.Currency is not null) existing.Currency = input.Currency;
-        if (input.Language is not null) existing.Language = input.Language;
-        if (input.Timezone is not null) existing.Timezone = input.Timezone;
+        if (!string.IsNullOrWhiteSpace(input.Country)) existing.Country = input.Country.Trim();
+        existing.UpdatedAt = DateTime.UtcNow;
 
         await _db.SaveChangesAsync(ct);
         return Ok(existing);
@@ -189,11 +199,16 @@ public sealed class UserController : ControllerBase
     [HttpGet("settings")]
     public async Task<ActionResult<UserSettings>> GetSettings(CancellationToken ct)
     {
-        var settings = await _db.Set<UserSettings>().FirstOrDefaultAsync(ct);
+        var settings = await _db.UserSettings.FirstOrDefaultAsync(ct);
         if (settings is null)
         {
-            settings = new UserSettings { Id = _idGen.NewId(), OwnerId = _user.Id };
-            _db.Set<UserSettings>().Add(settings);
+            settings = new UserSettings
+            {
+                Id = _idGen.NewId(),
+                OwnerId = _user.Id,
+                CreatedAt = DateTime.UtcNow
+            };
+            _db.UserSettings.Add(settings);
             await _db.SaveChangesAsync(ct);
         }
         return Ok(settings);
@@ -202,19 +217,56 @@ public sealed class UserController : ControllerBase
     [HttpPut("settings")]
     public async Task<ActionResult<UserSettings>> UpdateSettings([FromBody] UserSettings input, CancellationToken ct)
     {
-        var existing = await _db.Set<UserSettings>().FirstOrDefaultAsync(ct);
+        var currency = string.IsNullOrWhiteSpace(input.Currency) ? "BDT" : input.Currency.Trim().ToUpperInvariant();
+        if (currency.Length != 3)
+            throw new Finox.Shared.Domain.ValidationException("Currency must be a 3-letter ISO-4217 code.");
+
+        var language = input.Language?.Trim().ToLowerInvariant() == "bn" ? "bn" : "en";
+        var dateFormat = input.DateFormat?.Trim() switch
+        {
+            "DD-MM-YYYY" => "DD-MM-YYYY",
+            "DD/MM/YYYY" => "DD/MM/YYYY",
+            "MM/DD/YYYY" => "MM/DD/YYYY",
+            _ => "YYYY-MM-DD"
+        };
+        var timezone = string.IsNullOrWhiteSpace(input.Timezone) ? "Asia/Dhaka" : input.Timezone.Trim();
+
+        var existing = await _db.UserSettings.FirstOrDefaultAsync(ct);
         if (existing is null)
         {
-            input.Id = _idGen.NewId();
-            input.OwnerId = _user.Id;
-            _db.Set<UserSettings>().Add(input);
+            var created = new UserSettings
+            {
+                Id = _idGen.NewId(),
+                OwnerId = _user.Id,
+                Currency = currency,
+                Language = language,
+                DateFormat = dateFormat,
+                Timezone = timezone,
+                EmailNotifications = input.EmailNotifications,
+                PushNotifications = input.PushNotifications,
+                BudgetAlerts = input.BudgetAlerts,
+                WeeklyReport = input.WeeklyReport,
+                ShowProfile = input.ShowProfile,
+                ShowActivity = input.ShowActivity,
+                CreatedAt = DateTime.UtcNow
+            };
+            _db.UserSettings.Add(created);
             await _db.SaveChangesAsync(ct);
-            return Ok(input);
+            return Ok(created);
         }
 
-        existing.Notifications = input.Notifications;
-        existing.Privacy = input.Privacy;
-        existing.Display = input.Display;
+        existing.Currency = currency;
+        existing.Language = language;
+        existing.DateFormat = dateFormat;
+        existing.Timezone = timezone;
+        existing.EmailNotifications = input.EmailNotifications;
+        existing.PushNotifications = input.PushNotifications;
+        existing.BudgetAlerts = input.BudgetAlerts;
+        existing.WeeklyReport = input.WeeklyReport;
+        existing.ShowProfile = input.ShowProfile;
+        existing.ShowActivity = input.ShowActivity;
+        existing.UpdatedAt = DateTime.UtcNow;
+
         await _db.SaveChangesAsync(ct);
         return Ok(existing);
     }

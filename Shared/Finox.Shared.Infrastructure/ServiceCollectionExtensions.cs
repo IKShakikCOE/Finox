@@ -59,8 +59,11 @@ public static class ServiceCollectionExtensions
 
         services.AddDbContext<TContext>(options =>
         {
-            options.UseNpgsql(connectionString)
-                   .UseSnakeCaseNamingConvention();
+            options.UseNpgsql(connectionString, npgsql =>
+            {
+                npgsql.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelay: TimeSpan.FromSeconds(5), errorCodesToAdd: null);
+            })
+            .UseSnakeCaseNamingConvention();
         });
 
         return services;
@@ -82,7 +85,7 @@ public static class ServiceCollectionExtensions
             try
             {
                 var uri = new Uri(connectionString);
-                var userInfo = uri.UserInfo.Split(':');
+                var userInfo = uri.UserInfo.Split(':', 2);
                 var username = Uri.UnescapeDataString(userInfo[0]);
                 var password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : "";
                 var host = uri.Host;
@@ -97,7 +100,9 @@ public static class ServiceCollectionExtensions
                     Username = username,
                     Password = password,
                     SslMode = Npgsql.SslMode.Require,
-                    TrustServerCertificate = true
+                    MaxPoolSize = 20,
+                    Timeout = 15,
+                    CommandTimeout = 30
                 };
                 return builder.ConnectionString;
             }

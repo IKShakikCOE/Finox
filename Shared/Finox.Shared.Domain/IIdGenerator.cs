@@ -1,8 +1,8 @@
 namespace Finox.Shared.Domain;
 
 /// <summary>
-/// Generates unique string identifiers for created resources. All resource ids in the
-/// API are strings (Requirement 5.1); the server assigns them on create (Requirement 4.2).
+/// Generates time-ordered unique GUIDv7 identifiers for created entities.
+/// Avoids B-tree page-split fragmentation in PostgreSQL while remaining standard UUIDs.
 /// </summary>
 public interface IIdGenerator
 {
@@ -10,11 +10,9 @@ public interface IIdGenerator
 }
 
 /// <summary>
-/// Default collision-resistant implementation. Returns a 32-character lower-case hex
-/// GUID ("N" format) — compact, URL-safe, and guaranteed non-empty.
+/// Default collision-resistant implementation emitting RFC 9562 UUIDv7 values.
 /// </summary>
 public sealed class GuidIdGenerator : IIdGenerator
 {
-    public Guid NewId() => Guid.NewGuid();
+    public Guid NewId() => Guid.CreateVersion7();
 }
-

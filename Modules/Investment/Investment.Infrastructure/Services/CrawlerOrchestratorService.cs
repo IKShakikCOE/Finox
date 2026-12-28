@@ -14,8 +14,7 @@ public sealed class CrawlerOrchestratorService : ICrawlerOrchestratorService
     private readonly IDeepInvestigatorService _deepInvestigator;
     private readonly ILogger<CrawlerOrchestratorService> _logger;
 
-    private static bool _isRunning = false;
-    private static readonly object _lock = new();
+    private const long CrawlAdvisoryLockKey = 8842101001L;
 
     public CrawlerOrchestratorService(
         InvestmentDbContext db,
@@ -33,18 +32,31 @@ public sealed class CrawlerOrchestratorService : ICrawlerOrchestratorService
 
     public async Task<CrawlJobRecord> RunCrawlAndInvestigatePipelineAsync(CancellationToken ct = default)
     {
-        lock (_lock)
+        var lockAcquired = false;
+        var conn = _db.Database.GetDbConnection();
+        if (conn.State != System.Data.ConnectionState.Open)
         {
-            if (_isRunning)
-            {
-                throw new InvalidOperationException("A crawl and investigation job is already running.");
-            }
-            _isRunning = true;
+            await conn.OpenAsync(ct);
+        }
+
+        await using (var lockCmd = conn.CreateCommand())
+        {
+            lockCmd.CommandText = "SELECT pg_try_advisory_lock(@lockKey);";
+            var param = lockCmd.CreateParameter();
+            param.ParameterName = "@lockKey";
+            param.Value = CrawlAdvisoryLockKey;
+            lockCmd.Parameters.Add(param);
+            lockAcquired = (bool)(await lockCmd.ExecuteScalarAsync(ct) ?? false);
+        }
+
+        if (!lockAcquired)
+        {
+            throw new InvalidOperationException("A crawl and investigation job is already running.");
         }
 
         var job = new CrawlJobRecord
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             StartedAt = DateTime.UtcNow,
             KeywordsSearched = "investment, halal profit, share crowdfunding, agro farm partner, monthly profit",
             Status = "RUNNING"
@@ -146,7 +158,23 @@ public sealed class CrawlerOrchestratorService : ICrawlerOrchestratorService
         }
         finally
         {
-            lock (_lock) { _isRunning = false; }
+            if (lockAcquired)
+            {
+                try
+                {
+                    await using var unlockCmd = conn.CreateCommand();
+                    unlockCmd.CommandText = "SELECT pg_advisory_unlock(@lockKey);";
+                    var param = unlockCmd.CreateParameter();
+                    param.ParameterName = "@lockKey";
+                    param.Value = CrawlAdvisoryLockKey;
+                    unlockCmd.Parameters.Add(param);
+                    await unlockCmd.ExecuteScalarAsync(ct);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to release crawl advisory lock cleanly.");
+                }
+            }
         }
     }
 
@@ -212,8 +240,10 @@ public sealed class CrawlerOrchestratorService : ICrawlerOrchestratorService
             .Select(l => l.LastVerifiedActiveAt)
             .FirstOrDefaultAsync(ct);
 
+        var isRunning = await _db.CrawlJobRecords.AnyAsync(j => j.Status == "RUNNING", ct);
+
         return new CrawlerStatusDto(
-            IsRunning: _isRunning,
+            IsRunning: isRunning,
             LastRunAt: lastJob?.StartedAt,
             TotalJobsRun: totalJobs,
             TotalAdsDiscovered: totalAds,

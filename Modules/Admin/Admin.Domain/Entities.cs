@@ -2,7 +2,7 @@ namespace Admin.Domain;
 
 public sealed class Announcement
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.CreateVersion7();
     public string Title { get; set; } = string.Empty;
     public string Message { get; set; } = string.Empty;
     public string Type { get; set; } = "INFO"; // 'INFO' | 'WARNING' | 'SUCCESS' | 'ERROR'
@@ -14,8 +14,8 @@ public sealed class Announcement
 
 public sealed class AuditLog
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public string UserId { get; set; } = string.Empty;
+    public Guid Id { get; set; } = Guid.CreateVersion7();
+    public Guid UserId { get; set; }
     public string Username { get; set; } = string.Empty;
     public string Action { get; set; } = string.Empty;
     public string Resource { get; set; } = string.Empty;
@@ -27,7 +27,7 @@ public sealed class AuditLog
 
 public sealed class SystemMetadata
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.CreateVersion7();
     public string Key { get; set; } = string.Empty;
     public string Value { get; set; } = string.Empty;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
@@ -35,7 +35,7 @@ public sealed class SystemMetadata
 
 public sealed class RuleConfig
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.CreateVersion7();
     public string RuleKey { get; set; } = string.Empty;
     public string Category { get; set; } = "GENERAL"; // 'TAX' | 'SAVINGS' | 'ZAKAT' | 'MACRO'
     public string Title { get; set; } = string.Empty;
@@ -51,7 +51,7 @@ public sealed class RuleConfig
 
 public sealed class FreshnessAuditRecord
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.CreateVersion7();
     public string EntityCategory { get; set; } = string.Empty; // 'BANK' | 'BANK_PRODUCT' | 'MUTUAL_FUND' | 'AMC' | 'INSURANCE' | 'INVESTMENT_LEAD'
     public string EntityId { get; set; } = string.Empty;
     public string EntityName { get; set; } = string.Empty;
@@ -62,7 +62,7 @@ public sealed class FreshnessAuditRecord
 
 public sealed class ScamShieldReviewItem
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.CreateVersion7();
     public Guid LeadId { get; set; }
     public string CompanyName { get; set; } = string.Empty;
     public string ReviewStatus { get; set; } = "PENDING"; // 'PENDING' | 'UNDER_REVIEW' | 'VERIFIED_LEGIT' | 'SUSPICIOUS' | 'CONFIRMED_SCAM' | 'SHUTDOWN'
@@ -80,8 +80,8 @@ public sealed class ScamShieldReviewItem
 
 public sealed class AdminSession
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public string AdminUserId { get; set; } = string.Empty;
+    public Guid Id { get; set; } = Guid.CreateVersion7();
+    public Guid AdminUserId { get; set; }
     public string Username { get; set; } = string.Empty;
     public string Role { get; set; } = "SuperAdmin"; // 'SuperAdmin' | 'ComplianceOfficer' | 'RiskAnalyst' | 'ContentManager' | 'SupportAgent'
     public string IpAddress { get; set; } = "127.0.0.1";
@@ -94,8 +94,8 @@ public sealed class AdminSession
 
 public sealed class AdminRoleAssignment
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public string UserId { get; set; } = string.Empty;
+    public Guid Id { get; set; } = Guid.CreateVersion7();
+    public Guid UserId { get; set; }
     public string Username { get; set; } = string.Empty;
     public string Role { get; set; } = "ComplianceOfficer";
     public string PermissionsJson { get; set; } = "[]";
@@ -106,7 +106,7 @@ public sealed class AdminRoleAssignment
 
 public sealed class AiPromptConfig
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.CreateVersion7();
     public string PromptKey { get; set; } = string.Empty; // 'FINANCIAL_ADVISOR' | 'SCAM_INVESTIGATOR' | 'TAX_ASSESSOR' | 'ZAKAT_CALCULATOR'
     public string Title { get; set; } = string.Empty;
     public string SystemPrompt { get; set; } = string.Empty;
@@ -121,8 +121,8 @@ public sealed class AiPromptConfig
 
 public sealed class AiFeedbackItem
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public string UserId { get; set; } = string.Empty;
+    public Guid Id { get; set; } = Guid.CreateVersion7();
+    public Guid UserId { get; set; }
     public string PromptKey { get; set; } = string.Empty;
     public string UserQuery { get; set; } = string.Empty;
     public string ModelResponse { get; set; } = string.Empty;
@@ -136,9 +136,9 @@ public sealed class AiFeedbackItem
 
 public sealed class SupportTicket
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.CreateVersion7();
     public string TicketNumber { get; set; } = string.Empty;
-    public string UserId { get; set; } = string.Empty;
+    public Guid UserId { get; set; }
     public string UserEmail { get; set; } = string.Empty;
     public string Category { get; set; } = "DATA_INACCURACY"; // 'DATA_INACCURACY' | 'SCAM_REPORT' | 'ACCOUNT_ISSUE' | 'FEATURE_REQUEST'
     public string Subject { get; set; } = string.Empty;
@@ -153,7 +153,7 @@ public sealed class SupportTicket
 
 public sealed class FeatureFlag
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.CreateVersion7();
     public string Key { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
@@ -166,12 +166,12 @@ public sealed class FeatureFlag
 
 public sealed class SecurityAlert
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.CreateVersion7();
     public string EventType { get; set; } = string.Empty; // 'FAILED_LOGIN_SPIKE' | 'SUSPICIOUS_IP' | 'BULK_DATA_EXPORT' | 'PRIVILEGE_ESCALATION'
     public string Severity { get; set; } = "MEDIUM"; // 'INFO' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
     public string Description { get; set; } = string.Empty;
     public string? IpAddress { get; set; }
-    public string? TargetUserId { get; set; }
+    public Guid? TargetUserId { get; set; }
     public bool IsAcknowledged { get; set; } = false;
     public DateTime DetectedAt { get; set; } = DateTime.UtcNow;
     public string? AcknowledgedBy { get; set; }
@@ -180,7 +180,7 @@ public sealed class SecurityAlert
 
 public sealed class LearningCurriculumItem
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.CreateVersion7();
     public int StageNumber { get; set; } = 1;
     public string StageTitle { get; set; } = string.Empty; // e.g. 'Stage 1: Emergency Fund'
     public string LessonTitle { get; set; } = string.Empty;
@@ -195,8 +195,8 @@ public sealed class LearningCurriculumItem
 
 public sealed class PrivacyDsarRequest
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public string UserId { get; set; } = string.Empty;
+    public Guid Id { get; set; } = Guid.CreateVersion7();
+    public Guid UserId { get; set; }
     public string UserEmail { get; set; } = string.Empty;
     public string RequestType { get; set; } = "DATA_EXPORT"; // 'DATA_EXPORT' | 'ACCOUNT_DELETE'
     public string Status { get; set; } = "PENDING"; // 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'REJECTED'
@@ -209,7 +209,7 @@ public sealed class PrivacyDsarRequest
 
 public sealed class ForexRateRecord
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.CreateVersion7();
     public string CurrencyPair { get; set; } = "USD/BDT";
     public decimal OfficialRate { get; set; } = 122.50m;
     public decimal? OverrideRate { get; set; }

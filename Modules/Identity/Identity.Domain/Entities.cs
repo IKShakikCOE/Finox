@@ -2,6 +2,7 @@ using Finox.Shared.Domain;
 
 namespace Identity.Domain;
 
+/// <summary>User identity and contact details (preferences live solely in <see cref="UserSettings"/>).</summary>
 public sealed class UserProfile : IOwnedEntity
 {
     public Guid Id { get; set; }
@@ -15,45 +16,33 @@ public sealed class UserProfile : IOwnedEntity
     public string? Company { get; set; }
     public string? Address { get; set; }
     public string? City { get; set; }
-    public string? Country { get; set; }
-    public string? JoinDate { get; set; }
-    public string? Currency { get; set; }
-    public string? Language { get; set; }
-    public string? Timezone { get; set; }
+    public string Country { get; set; } = "Bangladesh";
+    public DateOnly? JoinDate { get; set; }
+
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? UpdatedAt { get; set; }
 }
 
-/// <summary>
-/// User settings stored as a single row with nested groups as JSON columns.
-/// </summary>
+/// <summary>Single source of truth for per-user preferences (flattened typed columns).</summary>
 public sealed class UserSettings : IOwnedEntity
 {
     public Guid Id { get; set; }
     public Guid? OwnerId { get; set; }
 
-    public NotificationSettings Notifications { get; set; } = new();
-    public PrivacySettings Privacy { get; set; } = new();
-    public DisplaySettings Display { get; set; } = new();
-}
+    public string Currency { get; set; } = "BDT";
+    public string Language { get; set; } = "en";
+    public string DateFormat { get; set; } = "YYYY-MM-DD";
+    public string Timezone { get; set; } = "Asia/Dhaka";
 
-public sealed class NotificationSettings
-{
-    public bool Email { get; set; } = true;
-    public bool Push { get; set; } = true;
+    public bool EmailNotifications { get; set; } = true;
+    public bool PushNotifications { get; set; } = true;
     public bool BudgetAlerts { get; set; } = true;
     public bool WeeklyReport { get; set; } = true;
-}
-
-public sealed class PrivacySettings
-{
     public bool ShowProfile { get; set; } = true;
     public bool ShowActivity { get; set; } = true;
-}
 
-public sealed class DisplaySettings
-{
-    public string Currency { get; set; } = "BDT";
-    public string DateFormat { get; set; } = "YYYY-MM-DD";
-    public string Language { get; set; } = "en";
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? UpdatedAt { get; set; }
 }
 
 /// <summary>Registration payload for creating a Keycloak user (server-side admin wrapper).</summary>

@@ -28,9 +28,9 @@ public sealed class RuleBasedAdvisorService : IAdvisorService
             OwnerId = userId,
             Role = "user",
             Content = userMessage,
-            Timestamp = userUtc.ToString("o")
+            SentAt = userUtc
         };
-        _db.Set<AdvisorMessage>().Add(userMsg);
+        _db.AdvisorMessages.Add(userMsg);
 
         var replyContent = GenerateReply(userMessage);
         var assistantMsg = new AdvisorMessage
@@ -39,9 +39,9 @@ public sealed class RuleBasedAdvisorService : IAdvisorService
             OwnerId = userId,
             Role = "assistant",
             Content = replyContent,
-            Timestamp = userUtc.AddMilliseconds(1).ToString("o")
+            SentAt = userUtc.AddMilliseconds(1)
         };
-        _db.Set<AdvisorMessage>().Add(assistantMsg);
+        _db.AdvisorMessages.Add(assistantMsg);
 
         await _db.SaveChangesAsync(ct);
         return assistantMsg;

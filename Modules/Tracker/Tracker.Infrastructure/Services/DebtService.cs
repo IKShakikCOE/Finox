@@ -23,46 +23,41 @@ public sealed class DebtService : IDebtService
     public async Task<IReadOnlyList<DebtDto>> GetAllAsync(DebtType? type, DebtStatus? status, CancellationToken ct)
     {
         IQueryable<Debt> query = _db.Debts.AsNoTracking();
-
-        if (type.HasValue)
-            query = query.Where(d => d.Type == type.Value);
-
-        if (status.HasValue)
-            query = query.Where(d => d.Status == status.Value);
+        if (type.HasValue) query = query.Where(d => d.Type == type.Value);
+        if (status.HasValue) query = query.Where(d => d.Status == status.Value);
 
         return await query
             .OrderByDescending(d => d.CreatedAt)
             .Select(d => new DebtDto(
-                d.Id,
-                d.Type,
-                d.PersonName,
-                d.PersonContact,
-                d.Amount,
-                d.SettledAmount,
-                d.DueDate,
-                d.Status,
-                d.Notes,
-                d.CreatedDate))
+                d.Id, d.Type, d.PersonName, d.PersonContact, d.Amount,
+                d.SettledAmount, d.DueDate, d.Status, d.Notes,
+                DateOnly.FromDateTime(d.CreatedAt)))
             .ToListAsync(ct);
     }
 
     public async Task<DebtDto?> GetByIdAsync(Guid id, CancellationToken ct)
     {
-        return await _db.Debts
-            .AsNoTracking()
+        return await _db.Debts.AsNoTracking()
             .Where(d => d.Id == id)
             .Select(d => new DebtDto(
-                d.Id,
-                d.Type,
-                d.PersonName,
-                d.PersonContact,
-                d.Amount,
-                d.SettledAmount,
-                d.DueDate,
-                d.Status,
-                d.Notes,
-                d.CreatedDate))
+                d.Id, d.Type, d.PersonName, d.PersonContact, d.Amount,
+                d.SettledAmount, d.DueDate, d.Status, d.Notes,
+                DateOnly.FromDateTime(d.CreatedAt)))
             .FirstOrDefaultAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<DebtRepaymentDto>> GetRepaymentsAsync(Guid debtId, CancellationToken ct)
+    {
+        var debtExists = await _db.Debts.AsNoTracking().AnyAsync(d => d.Id == debtId, ct);
+        if (!debtExists) throw new NotFoundException($"No Debt with id '{debtId}' was found.");
+
+        return await _db.DebtRepayments.AsNoTracking()
+            .Where(r => r.DebtId == debtId)
+            .OrderByDescending(r => r.PaymentDate)
+            .ThenByDescending(r => r.CreatedAt)
+            .Select(r => new DebtRepaymentDto(
+                r.Id, r.DebtId, r.Amount, r.PaymentDate, r.AccountId, r.TransactionId, r.Note, r.CreatedAt))
+            .ToListAsync(ct);
     }
 
     public async Task<DebtDto> CreateAsync(CreateDebtRequest request, CancellationToken ct)
@@ -74,7 +69,6 @@ public sealed class DebtService : IDebtService
         if (request.Amount <= 0)
             throw ValidationException.ForField("amount", "Amount must be greater than zero.");
 
-        var now = DateTime.UtcNow;
         var debt = new Debt
         {
             Id = _idGenerator.NewId(),
@@ -87,8 +81,7 @@ public sealed class DebtService : IDebtService
             DueDate = request.DueDate,
             Status = DebtStatus.UNPAID,
             Notes = NormalizeOptional(request.Notes),
-            CreatedDate = DateOnly.FromDateTime(now),
-            CreatedAt = now
+            CreatedAt = DateTime.UtcNow
         };
 
         _db.Debts.Add(debt);
@@ -127,6 +120,8 @@ public sealed class DebtService : IDebtService
 
     public async Task<DebtDto> SettleAsync(Guid id, SettleDebtRequest request, CancellationToken ct)
     {
+        await using var tx = await _db.Database.BeginTransactionAsync(ct);
+
         var existing = await _db.Debts.FirstOrDefaultAsync(d => d.Id == id, ct)
             ?? throw new NotFoundException($"No Debt with id '{id}' was found.");
 
@@ -141,11 +136,37 @@ public sealed class DebtService : IDebtService
         if (payment > remaining)
             throw ValidationException.ForField("amount", $"Repayment amount cannot exceed remaining balance ({remaining:0.00}).");
 
+        if (request.AccountId.HasValue)
+        {
+            var accountExists = await _db.Accounts.AnyAsync(a => a.Id == request.AccountId.Value, ct);
+            if (!accountExists) throw ValidationException.ForField("accountId", "Account was not found.");
+        }
+
+        if (request.TransactionId.HasValue)
+        {
+            var txnExists = await _db.Transactions.AnyAsync(t => t.Id == request.TransactionId.Value, ct);
+            if (!txnExists) throw ValidationException.ForField("transactionId", "Transaction was not found.");
+        }
+
         existing.SettledAmount += payment;
         existing.Status = CalculateStatus(existing.Amount, existing.SettledAmount);
         existing.UpdatedAt = DateTime.UtcNow;
 
+        _db.DebtRepayments.Add(new DebtRepayment
+        {
+            Id = _idGenerator.NewId(),
+            OwnerId = _currentUser.Id,
+            DebtId = existing.Id,
+            Amount = payment,
+            PaymentDate = request.PaymentDate ?? DateOnly.FromDateTime(DateTime.UtcNow),
+            AccountId = request.AccountId,
+            TransactionId = request.TransactionId,
+            Note = NormalizeOptional(request.Note),
+            CreatedAt = DateTime.UtcNow
+        });
+
         await _db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
         return MapToDto(existing);
     }
 
@@ -154,7 +175,8 @@ public sealed class DebtService : IDebtService
         var existing = await _db.Debts.FirstOrDefaultAsync(d => d.Id == id, ct)
             ?? throw new NotFoundException($"No Debt with id '{id}' was found.");
 
-        _db.Debts.Remove(existing);
+        existing.DeletedAt = DateTime.UtcNow;
+        existing.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync(ct);
     }
 
@@ -169,14 +191,7 @@ public sealed class DebtService : IDebtService
         => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private static DebtDto MapToDto(Debt d) => new(
-        d.Id,
-        d.Type,
-        d.PersonName,
-        d.PersonContact,
-        d.Amount,
-        d.SettledAmount,
-        d.DueDate,
-        d.Status,
-        d.Notes,
-        d.CreatedDate);
+        d.Id, d.Type, d.PersonName, d.PersonContact, d.Amount,
+        d.SettledAmount, d.DueDate, d.Status, d.Notes,
+        DateOnly.FromDateTime(d.CreatedAt));
 }

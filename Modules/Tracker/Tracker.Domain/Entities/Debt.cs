@@ -2,10 +2,7 @@ using Finox.Shared.Domain;
 
 namespace Tracker.Domain;
 
-/// <summary>
-/// Tracks money lent to or borrowed from another person with repayment status
-/// maintained strictly on the server.
-/// </summary>
+/// <summary>Money lent to or borrowed from another person mapped to <c>tracker.debts</c>.</summary>
 public sealed class Debt : IOwnedEntity
 {
     public Guid Id { get; set; }
@@ -21,7 +18,9 @@ public sealed class Debt : IOwnedEntity
     public DebtStatus Status { get; set; } = DebtStatus.UNPAID;
     public string? Notes { get; set; }
 
-    public DateOnly CreatedDate { get; set; } = DateOnly.FromDateTime(DateTime.UtcNow);
+    public ICollection<DebtRepayment> Repayments { get; set; } = new List<DebtRepayment>();
+
+    public DateTime? DeletedAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
 }

@@ -5,7 +5,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace Tracker.Infrastructure.Persistence;
 
-public class TrackerDbContextFactory : IDesignTimeDbContextFactory<TrackerDbContext>
+public sealed class TrackerDbContextFactory : IDesignTimeDbContextFactory<TrackerDbContext>
 {
     public TrackerDbContext CreateDbContext(string[] args)
     {
@@ -14,19 +14,20 @@ public class TrackerDbContextFactory : IDesignTimeDbContextFactory<TrackerDbCont
             .SetBasePath(basePath)
             .AddJsonFile("appsettings.json")
             .AddJsonFile("appsettings.Development.json", optional: true)
+            .AddEnvironmentVariables()
             .Build();
 
         var builder = new DbContextOptionsBuilder<TrackerDbContext>();
-        var connectionString = configuration.GetConnectionString("DefaultConnection") 
-            ?? "Host=localhost;Database=finox_db;Username=postgres;Password=postgres";
+        var connectionString = configuration.GetConnectionString("FinoxDatabase")
+            ?? "Host=localhost;Database=finox;Username=postgres;Password=postgres";
 
-        builder.UseNpgsql(connectionString, b => b.MigrationsAssembly(typeof(TrackerDbContext).Assembly.FullName));
+        builder.UseNpgsql(connectionString, b => b.MigrationsAssembly(typeof(TrackerDbContext).Assembly.FullName))
+               .UseSnakeCaseNamingConvention();
 
-        // Use a dummy current user for design-time
-        return new TrackerDbContext(builder.Options, new DummyCurrentUser());
+        return new TrackerDbContext(builder.Options, new DesignTimeUser());
     }
 
-    private class DummyCurrentUser : ICurrentUser
+    private sealed class DesignTimeUser : ICurrentUser
     {
         public bool IsAuthenticated => true;
         public Guid Id => Guid.Empty;
