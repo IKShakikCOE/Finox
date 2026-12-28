@@ -133,16 +133,11 @@ public sealed class DashboardController : ControllerBase
         var accounts = await _db.Set<Account>().AsNoTracking().ToListAsync(ct);
         var transactions = await _db.Set<Transaction>().AsNoTracking().ToListAsync(ct);
 
-        // Calculate total balance from transactions to ensure it perfectly matches the ledger
-        var totalIncome = transactions.Where(t => t.Type == FlowType.INCOME).Sum(t => t.Amount);
-        var totalExpense = transactions.Where(t => t.Type == FlowType.EXPENSE).Sum(t => t.Amount);
-        var totalBalance = totalIncome - totalExpense;
-
-        // If no transactions exist, fallback to account balances
-        if (totalBalance == 0 && !transactions.Any())
-        {
-            totalBalance = accounts.Sum(a => a.Balance);
-        }
+        // Use account balances as the source of truth when accounts exist so opening balances stay accurate.
+        var totalBalance = accounts.Count > 0
+            ? accounts.Sum(a => a.Balance)
+            : transactions.Where(t => t.Type == FlowType.INCOME).Sum(t => t.Amount)
+              - transactions.Where(t => t.Type == FlowType.EXPENSE).Sum(t => t.Amount);
 
         var monthlyIncome = transactions
             .Where(t => t.Type == FlowType.INCOME && t.Date >= monthStart && t.Date <= now)

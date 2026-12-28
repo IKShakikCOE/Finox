@@ -43,12 +43,15 @@ public sealed class GeminiAdvisorService : IAdvisorService
 
     public async Task<AdvisorMessage> ReplyAsync(string userMessage, Guid userId, string? context = null, CancellationToken ct = default)
     {
-        var now = DateTimeOffset.UtcNow.ToString("o");
+        var userUtc = DateTimeOffset.UtcNow;
+        var userTimestamp = userUtc.ToString("o");
+        var assistantTimestamp = userUtc.AddMilliseconds(1).ToString("o");
 
         var recentHistory = await _db.Set<AdvisorMessage>()
             .AsNoTracking()
             .Where(m => !m.Content.StartsWith("Sorry, I am having trouble"))
             .OrderByDescending(m => m.Timestamp)
+            .ThenBy(m => m.Role)
             .Take(6)
             .ToListAsync(ct);
         recentHistory.Reverse();
@@ -59,7 +62,7 @@ public sealed class GeminiAdvisorService : IAdvisorService
             OwnerId = userId,
             Role = "user",
             Content = userMessage,
-            Timestamp = now
+            Timestamp = userTimestamp
         };
         _db.Set<AdvisorMessage>().Add(userMsg);
 
@@ -71,7 +74,7 @@ public sealed class GeminiAdvisorService : IAdvisorService
             OwnerId = userId,
             Role = "assistant",
             Content = replyContent,
-            Timestamp = now
+            Timestamp = assistantTimestamp
         };
         _db.Set<AdvisorMessage>().Add(assistantMsg);
 
