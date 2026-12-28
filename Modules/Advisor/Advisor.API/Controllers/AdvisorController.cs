@@ -42,8 +42,8 @@ public sealed class AdvisorController : ControllerBase
     [HttpGet("history")]
     public async Task<ActionResult<List<AdvisorMessage>>> History(CancellationToken ct)
     {
-        var messages = await _db.Set<AdvisorMessage>().AsNoTracking()
-            .OrderBy(m => m.Timestamp)
+        var messages = await _db.AdvisorMessages.AsNoTracking()
+            .OrderBy(m => m.SentAt)
             .ThenByDescending(m => m.Role)
             .ToListAsync(ct);
         return Ok(messages);
@@ -52,7 +52,7 @@ public sealed class AdvisorController : ControllerBase
     [HttpDelete("history")]
     public async Task<IActionResult> ClearHistory(CancellationToken ct)
     {
-        await _db.Set<AdvisorMessage>().ExecuteDeleteAsync(ct);
+        await _db.AdvisorMessages.ExecuteDeleteAsync(ct);
         return NoContent();
     }
 }

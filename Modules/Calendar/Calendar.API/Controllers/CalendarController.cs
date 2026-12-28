@@ -8,63 +8,51 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Calendar.API.Controllers;
 
-/// <summary>
-/// Calendar events: GET (with from/to date-range filters), POST, DELETE (Requirement 19).
-/// </summary>
+/// <summary>Calendar events: GET (with from/to date-range filters), POST, PUT, DELETE.</summary>
 [ApiController]
 [Route("api/calendar/events")]
 public sealed class CalendarController : ControllerBase
 {
     private readonly CalendarDbContext _db;
     private readonly ICrudService<CalendarEvent> _crud;
-    private readonly ICurrentUser _user;
 
-    public CalendarController(CalendarDbContext db, ICrudService<CalendarEvent> crud, ICurrentUser user)
+    public CalendarController(CalendarDbContext db, ICrudService<CalendarEvent> crud)
     {
         _db = db;
         _crud = crud;
-        _user = user;
     }
 
     [HttpGet]
     public async Task<ActionResult<List<CalendarEvent>>> List(
-        [FromQuery] string? from, [FromQuery] string? to, CancellationToken ct)
+        [FromQuery] DateOnly? from, [FromQuery] DateOnly? to, CancellationToken ct)
     {
-        IQueryable<CalendarEvent> q = _db.Set<CalendarEvent>().AsNoTracking();
+        IQueryable<CalendarEvent> q = _db.CalendarEvents.AsNoTracking();
+        if (from.HasValue) q = q.Where(e => e.Date >= from.Value);
+        if (to.HasValue) q = q.Where(e => e.Date <= to.Value);
 
-        if (!string.IsNullOrWhiteSpace(from))
-            q = q.Where(e => string.Compare(e.Date, from) >= 0);
-        if (!string.IsNullOrWhiteSpace(to))
-            q = q.Where(e => string.Compare(e.Date, to) <= 0);
-
-        var events = await q.ToListAsync(ct);
-
-        return Ok(events);
+        return Ok(await q.OrderBy(e => e.Date).ThenBy(e => e.Time).ToListAsync(ct));
     }
 
     [HttpPost]
     public async Task<ActionResult<CalendarEvent>> Create([FromBody] CalendarEvent input, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(input.Title) || string.IsNullOrWhiteSpace(input.Date) || string.IsNullOrWhiteSpace(input.Type))
-            throw new ValidationException("title, date, and type are required.");
+        if (string.IsNullOrWhiteSpace(input.Title) || string.IsNullOrWhiteSpace(input.Type))
+            throw new ValidationException("title and type are required.");
         return StatusCode(StatusCodes.Status201Created, await _crud.CreateAsync(input, ct));
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id:guid}")]
     public async Task<ActionResult<CalendarEvent>> Update(Guid id, [FromBody] CalendarEvent input, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(input.Title) || string.IsNullOrWhiteSpace(input.Date) || string.IsNullOrWhiteSpace(input.Type))
-            throw new ValidationException("title, date, and type are required.");
+        if (string.IsNullOrWhiteSpace(input.Title) || string.IsNullOrWhiteSpace(input.Type))
+            throw new ValidationException("title and type are required.");
         return Ok(await _crud.UpdateAsync(id, input, ct));
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
         await _crud.DeleteAsync(id, ct);
         return NoContent();
     }
 }
-
-
-

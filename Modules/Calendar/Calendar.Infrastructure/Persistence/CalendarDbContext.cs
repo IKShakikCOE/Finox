@@ -18,15 +18,16 @@ public class CalendarDbContext : DbContext
     public DbSet<CalendarEvent> CalendarEvents => Set<CalendarEvent>();
 
     public Guid? CurrentOwnerId => _currentUser.IsAuthenticated ? _currentUser.Id : null;
-    public string CurrentUsername => _currentUser.IsAuthenticated ? (_currentUser.Username ?? string.Empty) : string.Empty;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.HasDefaultSchema("calendar");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CalendarDbContext).Assembly);
 
-        modelBuilder.Entity<CalendarEvent>().ToTable("calendar_events");
+        modelBuilder.Entity<CalendarEvent>().ToTable("events");
 
+        // Shared system events (owner_id IS NULL) + strictly current user's events
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {
             if (typeof(IOwnedEntity).IsAssignableFrom(entityType.ClrType))
@@ -34,13 +35,12 @@ public class CalendarDbContext : DbContext
                 var parameter = Expression.Parameter(entityType.ClrType, "e");
                 var ownerProperty = Expression.Property(parameter, nameof(IOwnedEntity.OwnerId));
                 var currentOwner = Expression.Property(Expression.Constant(this), nameof(CurrentOwnerId));
-                var notNull = Expression.NotEqual(ownerProperty, Expression.Constant(null, typeof(Guid?)));
-                var equalsOwner = Expression.Equal(ownerProperty, currentOwner);
-                var body = Expression.AndAlso(notNull, equalsOwner);
-                modelBuilder.Entity(entityType.ClrType).HasQueryFilter(Expression.Lambda(body, parameter));
+                var isSystem = Expression.Equal(ownerProperty, Expression.Constant(null, typeof(Guid?)));
+                var isMine = Expression.AndAlso(
+                    Expression.NotEqual(ownerProperty, Expression.Constant(null, typeof(Guid?))),
+                    Expression.Equal(ownerProperty, currentOwner));
+                modelBuilder.Entity(entityType.ClrType).HasQueryFilter(Expression.Lambda(Expression.OrElse(isSystem, isMine), parameter));
             }
         }
     }
 }
-
-

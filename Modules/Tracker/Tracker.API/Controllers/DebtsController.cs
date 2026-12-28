@@ -29,6 +29,10 @@ public sealed class DebtsController : ControllerBase
         return debt is null ? NotFound() : Ok(debt);
     }
 
+    [HttpGet("{id:guid}/repayments")]
+    public async Task<ActionResult<IReadOnlyList<DebtRepaymentDto>>> GetRepayments(Guid id, CancellationToken ct)
+        => Ok(await _debtService.GetRepaymentsAsync(id, ct));
+
     [HttpPost]
     public async Task<ActionResult<DebtDto>> Create([FromBody] CreateDebtRequest request, CancellationToken ct)
     {

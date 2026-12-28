@@ -16,7 +16,7 @@ public static class NewsSeeder
         {
             new()
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 Category = "News",
                 Title = "Bangladesh Bank raises Policy Repo Rate to curb inflation and stabilize Forex",
                 Excerpt = "The central bank of Bangladesh has revised the repo rate to 10.0%, signaling continued monetary tightening amid food and energy inflation pressures.",
@@ -28,7 +28,7 @@ Bangladesh Bank has officially increased its policy repo rate to **10.0%** to cu
 - **Credit Market:** Lending rates for retail and auto loans are trending higher.
 - **Smart Money Move:** Retail investors are encouraged to lock in long-term fixed deposits or Islamic Sukuks.",
                 Author = "Finox Market Research",
-                Date = "October 2026",
+                PublishedAt = new DateOnly(2026, 10, 1),
                 ReadTime = "3 min read",
                 Tags = new() { "Bangladesh Bank", "Monetary Policy", "Inflation", "Interest Rates" },
                 Image = "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800",
@@ -36,7 +36,7 @@ Bangladesh Bank has officially increased its policy repo rate to **10.0%** to cu
             },
             new()
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 Category = "News",
                 Title = "DSE Daily Turnover Surges Past 1,000 Crore as Blue-Chip Equities Rally",
                 Excerpt = "Dhaka Stock Exchange benchmark index DSEX gained 85 points in a broad-based rally led by multinational pharmaceuticals, banking, and telecommunication sectors.",
@@ -47,7 +47,7 @@ The Dhaka Stock Exchange (DSE) experienced its highest daily turnover in four mo
 - Foreign portfolio investors recorded net positive inflows for the third consecutive week.
 - High-dividend yielding power and consumer goods stocks saw renewed investor interest.",
                 Author = "Capital Markets Desk",
-                Date = "October 2026",
+                PublishedAt = new DateOnly(2026, 10, 1),
                 ReadTime = "4 min read",
                 Tags = new() { "DSE", "Stocks", "Capital Market", "Dhaka" },
                 Image = "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?w=800",
@@ -55,7 +55,7 @@ The Dhaka Stock Exchange (DSE) experienced its highest daily turnover in four mo
             },
             new()
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 Category = "Tips",
                 Title = "Smart Tax Saving Guide for FY 2026-27: Maximizing NBR Investment Rebate",
                 Excerpt = "How individual taxpayers in Bangladesh can claim up to 15% investment tax rebate legally through DPS, Life Insurance, Mutual Funds, and Treasury Bonds.",
@@ -68,7 +68,7 @@ Under National Board of Revenue (NBR) guidelines, taxpayers can significantly lo
 3. **Life Insurance Premium:** Up to 10% of total policy face value.
 4. **Government Treasury Bonds & Sukuk:** Fully recognized for tax rebate.",
                 Author = "Shakik Chowdhury, Finox Analyst",
-                Date = "September 2026",
+                PublishedAt = new DateOnly(2026, 9, 1),
                 ReadTime = "5 min read",
                 Tags = new() { "Tax Saving", "NBR", "Rebate", "Personal Finance" },
                 Image = "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=800",
@@ -76,7 +76,7 @@ Under National Board of Revenue (NBR) guidelines, taxpayers can significantly lo
             },
             new()
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 Category = "Advice",
                 Title = "How Islamic Sukuk Bonds Offer Safe and Halal Fixed Returns in Bangladesh",
                 Excerpt = "Understanding asset-backed Sovereign Sukuk vs. Conventional Bonds: What Shariah-conscious investors must know about security and yields.",
@@ -88,7 +88,7 @@ Sukuk certificates represent undivided shares in the ownership of tangible asset
 - Periodic semi-annual coupon distribution.
 - Zero speculation risk compared to unregulated crowd schemes.",
                 Author = "Islamic Finance Advisory",
-                Date = "September 2026",
+                PublishedAt = new DateOnly(2026, 9, 1),
                 ReadTime = "4 min read",
                 Tags = new() { "Sukuk", "Shariah", "Halal Investment", "Fixed Income" },
                 Image = "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=800",
@@ -96,7 +96,7 @@ Sukuk certificates represent undivided shares in the ownership of tangible asset
             },
             new()
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 Category = "Learning",
                 Title = "The Psychology of Money: Crucial Lessons for Emerging Market Retail Investors",
                 Excerpt = "Why controlling emotional reactions to market dips and avoiding get-rich-quick scams is 90% of financial success.",
@@ -108,7 +108,7 @@ Doing well with money has a little to do with how smart you are and a lot to do 
 2. **Compounding requires patience, not reckless leverage.**
 3. **Emergency funds must always precede high-risk speculations.**",
                 Author = "Financial Literacy Cell",
-                Date = "August 2026",
+                PublishedAt = new DateOnly(2026, 8, 1),
                 ReadTime = "6 min read",
                 Tags = new() { "Financial Literacy", "Behavioral Finance", "Scam Prevention" },
                 Image = "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=800",
@@ -116,7 +116,7 @@ Doing well with money has a little to do with how smart you are and a lot to do 
             },
             new()
             {
-                Id = Guid.NewGuid(),
+                Id = Guid.CreateVersion7(),
                 Category = "Books",
                 Title = "Book Review: Rich Dad Poor Dad & The Intelligent Investor",
                 Excerpt = "Key takeaways on asset-building, margin of safety, and building passive cashflow streams.",
@@ -128,7 +128,7 @@ Robert Kiyosaki's *Rich Dad Poor Dad* and Benjamin Graham's *The Intelligent Inv
 2. **Margin of Safety:** Always verify underlying fundamentals before deploying capital.
 3. **Long-Term Compounding:** Consistency beats speculation.",
                 Author = "Finox Editorial",
-                Date = "October 2026",
+                PublishedAt = new DateOnly(2026, 10, 1),
                 ReadTime = "4 min read",
                 Tags = new() { "Book Review", "Investing", "Wealth Building" },
                 Image = "https://images.unsplash.com/photo-1512820790803-83ca734da794?w=800",

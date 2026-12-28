@@ -1,13 +1,15 @@
 using Investment.Application;
 using Investment.Domain;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Investment.API.Controllers;
 
 /// <summary>
-/// Endpoints for the automated Facebook Ad Library Crawler and Deep Forensic Investigator (/boost pipeline).
+/// Admin-only endpoints for the automated Facebook Ad Library Crawler and Deep Forensic Investigator.
 /// </summary>
 [ApiController]
+[Authorize(Roles = "admin")]
 [Route("api/investment/crawler")]
 public sealed class InvestmentCrawlerController : ControllerBase
 {

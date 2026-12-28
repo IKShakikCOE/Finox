@@ -44,13 +44,12 @@ public sealed class GeminiAdvisorService : IAdvisorService
     public async Task<AdvisorMessage> ReplyAsync(string userMessage, Guid userId, string? context = null, CancellationToken ct = default)
     {
         var userUtc = DateTimeOffset.UtcNow;
-        var userTimestamp = userUtc.ToString("o");
-        var assistantTimestamp = userUtc.AddMilliseconds(1).ToString("o");
+        var assistantUtc = userUtc.AddMilliseconds(1);
 
-        var recentHistory = await _db.Set<AdvisorMessage>()
+        var recentHistory = await _db.AdvisorMessages
             .AsNoTracking()
             .Where(m => !m.Content.StartsWith("Sorry, I am having trouble"))
-            .OrderByDescending(m => m.Timestamp)
+            .OrderByDescending(m => m.SentAt)
             .ThenBy(m => m.Role)
             .Take(6)
             .ToListAsync(ct);
@@ -62,21 +61,21 @@ public sealed class GeminiAdvisorService : IAdvisorService
             OwnerId = userId,
             Role = "user",
             Content = userMessage,
-            Timestamp = userTimestamp
+            SentAt = userUtc
         };
-        _db.Set<AdvisorMessage>().Add(userMsg);
+        _db.AdvisorMessages.Add(userMsg);
 
         var replyContent = await GenerateReplyAsync(userMessage, context, recentHistory, ct);
-        
+
         var assistantMsg = new AdvisorMessage
         {
             Id = _idGen.NewId(),
             OwnerId = userId,
             Role = "assistant",
             Content = replyContent,
-            Timestamp = assistantTimestamp
+            SentAt = assistantUtc
         };
-        _db.Set<AdvisorMessage>().Add(assistantMsg);
+        _db.AdvisorMessages.Add(assistantMsg);
 
         await _db.SaveChangesAsync(ct);
         return assistantMsg;

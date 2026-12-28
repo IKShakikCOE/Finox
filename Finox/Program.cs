@@ -3,6 +3,7 @@ using Finox.Shared.API;
 using Finox.Shared.Infrastructure.Auth;
 using Finox.Shared.Infrastructure.Errors;
 using Tracker.API;
+using Income.API;
 using Bank.API;
 using Insurance.API;
 using MutualFunds.API;
@@ -12,12 +13,8 @@ using Investment.API;
 using Calendar.API;
 using Advisor.API;
 using Dashboard.API;
-using Crawler.API;
 using Admin.API;
 using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration
@@ -28,6 +25,7 @@ builder.Services.AddSharedApi(builder.Configuration);
 
 builder.Services.AddControllers()
     .AddApplicationPart(typeof(Tracker.API.Controllers.TransactionsController).Assembly)
+    .AddApplicationPart(typeof(Income.API.Controllers.IncomeRecordsController).Assembly)
     .AddApplicationPart(typeof(Bank.API.Controllers.BankController).Assembly)
     .AddApplicationPart(typeof(Insurance.API.Controllers.InsuranceController).Assembly)
     .AddApplicationPart(typeof(MutualFunds.API.Controllers.MutualFundsController).Assembly)
@@ -37,10 +35,10 @@ builder.Services.AddControllers()
     .AddApplicationPart(typeof(Calendar.API.Controllers.CalendarController).Assembly)
     .AddApplicationPart(typeof(Advisor.API.Controllers.AdvisorController).Assembly)
     .AddApplicationPart(typeof(Dashboard.API.Controllers.DashboardController).Assembly)
-    .AddApplicationPart(typeof(Crawler.API.Controllers.CrawlerController).Assembly)
     .AddApplicationPart(typeof(Admin.API.Controllers.AdminController).Assembly);
 
 builder.Services.AddTrackerModule(builder.Configuration);
+builder.Services.AddIncomeModule(builder.Configuration);
 builder.Services.AddBankModule(builder.Configuration);
 builder.Services.AddInsuranceModule(builder.Configuration);
 builder.Services.AddMutualFundsModule(builder.Configuration);
@@ -50,7 +48,6 @@ builder.Services.AddInvestmentModule(builder.Configuration);
 builder.Services.AddCalendarModule(builder.Configuration);
 builder.Services.AddAdvisorModule(builder.Configuration);
 builder.Services.AddDashboardModule(builder.Configuration);
-builder.Services.AddCrawlerModule(builder.Configuration);
 builder.Services.AddAdminModule(builder.Configuration);
 
 var keycloakSection = builder.Configuration.GetSection("Keycloak");
@@ -131,8 +128,12 @@ if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+}
 
-    await app.InitializeDatabasesAsync();
+// Run only explicit, idempotent seed checks in non-production (DDL is managed strictly by versioned migrations).
+if (app.Environment.IsDevelopment() || app.Environment.IsStaging())
+{
+    await app.SeedDevelopmentDataAsync();
 }
 
 app.UseCors();

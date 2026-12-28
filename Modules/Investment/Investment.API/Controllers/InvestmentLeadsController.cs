@@ -1,8 +1,12 @@
+using System.Security.Cryptography;
+using System.Text;
 using Finox.Shared.Domain;
 using Investment.Application;
 using Investment.Domain;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 
 namespace Investment.API.Controllers;
 
@@ -22,13 +26,16 @@ public sealed class InvestmentLeadsController : ControllerBase
 {
     private readonly IInvestmentAuditService _auditService;
     private readonly ICurrentUser _currentUser;
+    private readonly IConfiguration _configuration;
 
     public InvestmentLeadsController(
         IInvestmentAuditService auditService,
-        ICurrentUser currentUser)
+        ICurrentUser currentUser,
+        IConfiguration configuration)
     {
         _auditService = auditService;
         _currentUser = currentUser;
+        _configuration = configuration;
     }
 
     [HttpGet]
@@ -65,11 +72,23 @@ public sealed class InvestmentLeadsController : ControllerBase
         return StatusCode(StatusCodes.Status201Created, result);
     }
 
+    [AllowAnonymous]
     [HttpPost("webhook")]
     public async Task<IActionResult> InboundWebhook(
         [FromBody] InboundWebhookPayload payload,
         CancellationToken ct)
     {
+        var configuredSecret = _configuration["Webhook:Secret"];
+        var providedSecret = Request.Headers["X-Finox-Webhook-Secret"].ToString();
+        var secretValid = !string.IsNullOrWhiteSpace(configuredSecret)
+            && !string.IsNullOrWhiteSpace(providedSecret)
+            && CryptographicOperations.FixedTimeEquals(
+                Encoding.UTF8.GetBytes(configuredSecret),
+                Encoding.UTF8.GetBytes(providedSecret));
+
+        if (!_currentUser.IsAuthenticated && !secretValid)
+            return Unauthorized(new { status = "error", message = "Valid webhook secret or bearer token required." });
+
         var text = payload.MessageText;
         if (string.IsNullOrWhiteSpace(text))
             return BadRequest(new { status = "error", message = "No messageText found in webhook payload." });
@@ -81,7 +100,8 @@ public sealed class InvestmentLeadsController : ControllerBase
             ContactInfo: payload.Sender
         );
 
-        var lead = await _auditService.AuditAndSaveOfferAsync(request, null, ct);
+        var ownerId = _currentUser.IsAuthenticated ? (Guid?)_currentUser.Id : null;
+        var lead = await _auditService.AuditAndSaveOfferAsync(request, ownerId, ct);
 
         return Ok(new
         {

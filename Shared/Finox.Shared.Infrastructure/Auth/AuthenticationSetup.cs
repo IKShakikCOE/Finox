@@ -33,7 +33,13 @@ public static class AuthenticationSetup
                 options.RequireHttpsMetadata = requireHttpsMetadata;
                 options.MetadataAddress = $"{authority}/.well-known/openid-configuration";
 
-                var validAudiences = new List<string> { "account", "finox-app" };
+                var validAudiences = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                {
+                    "account",
+                    "finox-app",
+                    "finox-app-dev",
+                    "finox-app-prod"
+                };
                 if (!string.IsNullOrWhiteSpace(audience))
                 {
                     validAudiences.Add(audience);
@@ -46,7 +52,8 @@ public static class AuthenticationSetup
                     ValidateIssuerSigningKey = true,
                     ValidateLifetime = true,
                     ClockSkew = TimeSpan.FromSeconds(30),
-                    ValidateAudience = false,
+                    ValidateAudience = true,
+                    ValidAudiences = validAudiences,
                     NameClaimType = "preferred_username",
                     RoleClaimType = "roles"
                 };

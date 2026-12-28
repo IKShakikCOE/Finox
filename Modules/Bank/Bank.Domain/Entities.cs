@@ -26,6 +26,7 @@ public sealed class BankProduct : IEntity
 public sealed class BankProfile : IEntity
 {
     public Guid Id { get; set; }
+    public Guid? BankId { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? Type { get; set; }
     public int? Established { get; set; }

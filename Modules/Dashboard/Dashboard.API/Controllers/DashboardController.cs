@@ -136,19 +136,19 @@ public sealed class DashboardController : ControllerBase
         // Use account balances as the source of truth when accounts exist so opening balances stay accurate.
         var totalBalance = accounts.Count > 0
             ? accounts.Sum(a => a.Balance)
-            : transactions.Where(t => t.Type == FlowType.INCOME).Sum(t => t.Amount)
-              - transactions.Where(t => t.Type == FlowType.EXPENSE).Sum(t => t.Amount);
+            : transactions.Where(t => t.Type == FlowType.INCOME).Sum(t => t.BdtEquivalent > 0 ? t.BdtEquivalent : t.Amount)
+              - transactions.Where(t => t.Type == FlowType.EXPENSE).Sum(t => t.BdtEquivalent > 0 ? t.BdtEquivalent : t.Amount);
 
         var monthlyIncome = transactions
             .Where(t => t.Type == FlowType.INCOME && t.Date >= monthStart && t.Date <= now)
-            .Sum(t => t.Amount);
+            .Sum(t => t.BdtEquivalent > 0 ? t.BdtEquivalent : t.Amount);
         var monthlyExpense = transactions
             .Where(t => t.Type == FlowType.EXPENSE && t.Date >= monthStart && t.Date <= now)
-            .Sum(t => t.Amount);
+            .Sum(t => t.BdtEquivalent > 0 ? t.BdtEquivalent : t.Amount);
 
         var lastMonthExpense = transactions
             .Where(t => t.Type == FlowType.EXPENSE && t.Date >= lastMonthStart && t.Date <= lastMonthEnd)
-            .Sum(t => t.Amount);
+            .Sum(t => t.BdtEquivalent > 0 ? t.BdtEquivalent : t.Amount);
 
         var netSavings = monthlyIncome - monthlyExpense;
         var savingsRate = monthlyIncome > 0 ? (int)(netSavings * 100 / monthlyIncome) : 0;
@@ -352,16 +352,24 @@ public sealed class DashboardController : ControllerBase
             .Where(t => t.Type == FlowType.EXPENSE && t.Date >= monthStart && t.Date <= now)
             .ToListAsync(ct);
 
-        var budgetVsActual = budgets.Select(budget =>
+        var budgetVsActual = budgets.Where(b => b.IsActive).Select(budget =>
         {
             var category = budget.Category ?? categories.FirstOrDefault(c => c.Id == budget.CategoryId);
             var categoryIds = new List<Guid> { budget.CategoryId };
             var children = categories.Where(c => c.ParentId == budget.CategoryId).Select(c => c.Id);
             categoryIds.AddRange(children);
 
+            var periodStart = budget.StartDate ?? budget.Period switch
+            {
+                BudgetPeriod.WEEKLY => now.AddDays(-(((int)now.DayOfWeek + 1) % 7)),
+                BudgetPeriod.YEARLY => new DateOnly(now.Year, 1, 1),
+                _ => monthStart
+            };
+            var periodEnd = budget.EndDate ?? now;
+
             var spent = transactions
-                .Where(t => t.CategoryId != null && categoryIds.Contains(t.CategoryId.Value))
-                .Sum(t => t.Amount);
+                .Where(t => t.CategoryId != null && categoryIds.Contains(t.CategoryId.Value) && t.Date >= periodStart && t.Date <= periodEnd)
+                .Sum(t => t.BdtEquivalent > 0 ? t.BdtEquivalent : t.Amount);
 
             var percentage = budget.AllocatedAmount > 0 ? (int)Math.Round((double)(spent / budget.AllocatedAmount * 100)) : 0;
             var remaining = budget.AllocatedAmount - spent;
@@ -454,18 +462,19 @@ public sealed class DashboardController : ControllerBase
 
     private async Task<object> ComputeNewsAsync(CancellationToken ct)
     {
-        var articles = await _newsDb.Articles.AsNoTracking().ToListAsync(ct);
+        var articles = await _newsDb.Articles.AsNoTracking()
+            .OrderByDescending(a => a.PublishedAt)
+            .Take(4)
+            .ToListAsync(ct);
 
         return articles
-            .OrderByDescending(a => a.Date)
-            .Take(4)
             .Select(a => new
             {
                 id = a.Id,
                 title = a.Title,
                 category = a.Category ?? "Market News",
-                publishedAt = a.Date,
-                date = a.Date,
+                publishedAt = a.PublishedAt?.ToString("yyyy-MM-dd"),
+                date = a.PublishedAt?.ToString("yyyy-MM-dd"),
                 excerpt = a.Excerpt,
                 summary = a.Excerpt,
                 readTimeMinutes = a.ReadTime != null ? (int.TryParse(a.ReadTime.Replace("min", "").Trim(), out var m) ? m : 3) : 3
@@ -476,22 +485,28 @@ public sealed class DashboardController : ControllerBase
     private async Task<object> ComputeInvestmentSummaryAsync(CancellationToken ct)
     {
         var campaigns = await _investmentDb.Campaigns.AsNoTracking().ToListAsync(ct);
+        var platforms = await _investmentDb.Platforms.AsNoTracking().ToDictionaryAsync(p => p.Id, p => p.Name, ct);
 
         var totalSpent = campaigns.Sum(c => c.Spent ?? 0);
         var totalRevenue = campaigns.Sum(c => c.Revenue ?? 0);
         var overallROAS = totalSpent > 0 ? Math.Round((double)(totalRevenue / totalSpent), 2) : 0;
 
         var topCampaigns = campaigns
-            .OrderByDescending(c => c.Roas ?? 0)
-            .Take(3)
-            .Select(c => new
+            .Select(c =>
             {
-                id = c.Id,
-                name = c.Name ?? "Campaign",
-                platformName = c.PlatformName ?? "Platform",
-                roas = c.Roas ?? 0,
-                status = c.Status ?? "ACTIVE"
+                var roas = (c.Spent ?? 0) > 0 ? Math.Round((c.Revenue ?? 0) / c.Spent!.Value, 2) : 0m;
+                var platformName = c.PlatformId.HasValue && platforms.TryGetValue(c.PlatformId.Value, out var pn) ? pn : "Platform";
+                return new
+                {
+                    id = c.Id,
+                    name = c.Name ?? "Campaign",
+                    platformName,
+                    roas,
+                    status = c.Status ?? "ACTIVE"
+                };
             })
+            .OrderByDescending(c => c.roas)
+            .Take(3)
             .ToList();
 
         return new
@@ -541,17 +556,18 @@ public sealed class DashboardController : ControllerBase
 
     private async Task<object> ComputeUpcomingEventsAsync(CancellationToken ct)
     {
-        var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var events = await _calendarDb.CalendarEvents.AsNoTracking()
-            .Where(e => e.Date.CompareTo(today) >= 0)
+            .Where(e => e.Date >= today)
             .OrderBy(e => e.Date)
+            .ThenBy(e => e.Time)
             .Take(5)
             .Select(e => new
             {
                 id = e.Id,
                 title = e.Title,
-                date = e.Date,
-                time = e.Time,
+                date = e.Date.ToString("yyyy-MM-dd"),
+                time = e.Time.HasValue ? e.Time.Value.ToString("HH:mm") : null,
                 type = e.Type,
                 description = e.Description,
                 color = e.Color

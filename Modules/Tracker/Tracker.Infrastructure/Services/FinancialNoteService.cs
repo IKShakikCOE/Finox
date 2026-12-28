@@ -23,41 +23,24 @@ public sealed class FinancialNoteService : IFinancialNoteService
     public async Task<IReadOnlyList<FinancialNoteDto>> GetAllAsync(NoteCategory? category, bool remindersOnly, CancellationToken ct)
     {
         IQueryable<FinancialNote> query = _db.FinancialNotes.AsNoTracking();
-
-        if (category.HasValue)
-            query = query.Where(n => n.Category == category.Value);
-
-        if (remindersOnly)
-            query = query.Where(n => n.IsReminderSet);
+        if (category.HasValue) query = query.Where(n => n.Category == category.Value);
+        if (remindersOnly) query = query.Where(n => n.IsReminderSet);
 
         return await query
             .OrderByDescending(n => n.CreatedAt)
             .Select(n => new FinancialNoteDto(
-                n.Id,
-                n.Title,
-                n.Content,
-                n.Category,
-                n.Priority,
-                n.DueDate,
-                n.IsReminderSet,
-                n.CreatedDate))
+                n.Id, n.Title, n.Content, n.Category, n.Priority,
+                n.DueDate, n.IsReminderSet, DateOnly.FromDateTime(n.CreatedAt)))
             .ToListAsync(ct);
     }
 
     public async Task<FinancialNoteDto?> GetByIdAsync(Guid id, CancellationToken ct)
     {
-        return await _db.FinancialNotes
-            .AsNoTracking()
+        return await _db.FinancialNotes.AsNoTracking()
             .Where(n => n.Id == id)
             .Select(n => new FinancialNoteDto(
-                n.Id,
-                n.Title,
-                n.Content,
-                n.Category,
-                n.Priority,
-                n.DueDate,
-                n.IsReminderSet,
-                n.CreatedDate))
+                n.Id, n.Title, n.Content, n.Category, n.Priority,
+                n.DueDate, n.IsReminderSet, DateOnly.FromDateTime(n.CreatedAt)))
             .FirstOrDefaultAsync(ct);
     }
 
@@ -65,14 +48,9 @@ public sealed class FinancialNoteService : IFinancialNoteService
     {
         var title = request.Title.Trim();
         var content = request.Content.Trim();
+        if (string.IsNullOrWhiteSpace(title)) throw ValidationException.ForField("title", "Title is required.");
+        if (string.IsNullOrWhiteSpace(content)) throw ValidationException.ForField("content", "Content is required.");
 
-        if (string.IsNullOrWhiteSpace(title))
-            throw ValidationException.ForField("title", "Title is required.");
-
-        if (string.IsNullOrWhiteSpace(content))
-            throw ValidationException.ForField("content", "Content is required.");
-
-        var now = DateTime.UtcNow;
         var note = new FinancialNote
         {
             Id = _idGenerator.NewId(),
@@ -83,8 +61,7 @@ public sealed class FinancialNoteService : IFinancialNoteService
             Priority = request.Priority,
             DueDate = request.DueDate,
             IsReminderSet = request.IsReminderSet ?? request.DueDate.HasValue,
-            CreatedDate = DateOnly.FromDateTime(now),
-            CreatedAt = now
+            CreatedAt = DateTime.UtcNow
         };
 
         _db.FinancialNotes.Add(note);
@@ -99,12 +76,8 @@ public sealed class FinancialNoteService : IFinancialNoteService
 
         var title = request.Title.Trim();
         var content = request.Content.Trim();
-
-        if (string.IsNullOrWhiteSpace(title))
-            throw ValidationException.ForField("title", "Title is required.");
-
-        if (string.IsNullOrWhiteSpace(content))
-            throw ValidationException.ForField("content", "Content is required.");
+        if (string.IsNullOrWhiteSpace(title)) throw ValidationException.ForField("title", "Title is required.");
+        if (string.IsNullOrWhiteSpace(content)) throw ValidationException.ForField("content", "Content is required.");
 
         existing.Title = title;
         existing.Content = content;
@@ -123,17 +96,12 @@ public sealed class FinancialNoteService : IFinancialNoteService
         var existing = await _db.FinancialNotes.FirstOrDefaultAsync(n => n.Id == id, ct)
             ?? throw new NotFoundException($"No FinancialNote with id '{id}' was found.");
 
-        _db.FinancialNotes.Remove(existing);
+        existing.DeletedAt = DateTime.UtcNow;
+        existing.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync(ct);
     }
 
     private static FinancialNoteDto MapToDto(FinancialNote n) => new(
-        n.Id,
-        n.Title,
-        n.Content,
-        n.Category,
-        n.Priority,
-        n.DueDate,
-        n.IsReminderSet,
-        n.CreatedDate);
+        n.Id, n.Title, n.Content, n.Category, n.Priority,
+        n.DueDate, n.IsReminderSet, DateOnly.FromDateTime(n.CreatedAt));
 }

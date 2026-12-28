@@ -2,9 +2,7 @@ using Finox.Shared.Domain;
 
 namespace Tracker.Domain;
 
-/// <summary>
-/// Personal financial note (tax slip, loan memo, agreement, or general reminder).
-/// </summary>
+/// <summary>Personal financial note mapped to <c>tracker.financial_notes</c>.</summary>
 public sealed class FinancialNote : IOwnedEntity
 {
     public Guid Id { get; set; }
@@ -18,7 +16,7 @@ public sealed class FinancialNote : IOwnedEntity
     public DateOnly? DueDate { get; set; }
     public bool IsReminderSet { get; set; }
 
-    public DateOnly CreatedDate { get; set; } = DateOnly.FromDateTime(DateTime.UtcNow);
+    public DateTime? DeletedAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
 }

@@ -180,17 +180,20 @@ public class AdminService : IAdminService
         };
     }
 
+    private static readonly Guid SystemActorId = Guid.Parse("00000000-0000-0000-0000-000000000001");
+    private static Guid ParseActorId(string? raw) => Guid.TryParse(raw, out var g) ? g : SystemActorId;
+
     public async Task<AdminStatsDto> GetStatsAsync(CancellationToken ct = default)
     {
-        var totalUsers = await _identityDb.UserProfiles.CountAsync(ct);
+        var totalUsers = await _identityDb.UserProfiles.IgnoreQueryFilters().CountAsync(ct);
         if (totalUsers == 0) totalUsers = 1;
 
-        var totalTransactions = await _trackerDb.Transactions.CountAsync(ct);
+        var totalTransactions = await _trackerDb.Transactions.IgnoreQueryFilters().CountAsync(ct);
         var totalBanks = await _bankDb.Banks.CountAsync(ct);
         var totalInsurance = await _insuranceDb.Companies.CountAsync(ct);
         var totalFunds = await _mutualFundsDb.MutualFunds.CountAsync(ct);
         var totalArticles = await _newsDb.Articles.CountAsync(ct);
-        var totalPlatforms = await _newsDb.Platforms.CountAsync(ct);
+        var totalPlatforms = await _investmentDb.Platforms.CountAsync(ct);
 
         return new AdminStatsDto
         {
@@ -207,7 +210,7 @@ public class AdminService : IAdminService
 
     public async Task<List<AdminUserDto>> GetUsersAsync(CancellationToken ct = default)
     {
-        var profiles = await _identityDb.UserProfiles.ToListAsync(ct);
+        var profiles = await _identityDb.UserProfiles.IgnoreQueryFilters().AsNoTracking().ToListAsync(ct);
         var result = new List<AdminUserDto>();
 
         if (profiles.Count == 0)
@@ -250,7 +253,7 @@ public class AdminService : IAdminService
     {
         _adminDb.AuditLogs.Add(new AuditLog
         {
-            UserId = userId,
+            UserId = ParseActorId(userId),
             Username = "Admin",
             Action = enabled ? "USER_ENABLED" : "USER_DISABLED",
             Resource = "Users",
@@ -266,7 +269,7 @@ public class AdminService : IAdminService
     {
         _adminDb.AuditLogs.Add(new AuditLog
         {
-            UserId = userId,
+            UserId = ParseActorId(userId),
             Username = "Admin",
             Action = "PASSWORD_RESET",
             Resource = "Users",
@@ -282,7 +285,7 @@ public class AdminService : IAdminService
     {
         if (Guid.TryParse(userId, out var guid))
         {
-            var profile = await _identityDb.UserProfiles.FindAsync([guid], ct);
+            var profile = await _identityDb.UserProfiles.IgnoreQueryFilters().FirstOrDefaultAsync(p => p.Id == guid, ct);
             if (profile != null)
             {
                 _identityDb.UserProfiles.Remove(profile);
@@ -292,7 +295,7 @@ public class AdminService : IAdminService
 
         _adminDb.AuditLogs.Add(new AuditLog
         {
-            UserId = userId,
+            UserId = ParseActorId(userId),
             Username = "Admin",
             Action = "USER_DELETED",
             Resource = "Users",
@@ -334,7 +337,7 @@ public class AdminService : IAdminService
 
         _adminDb.AuditLogs.Add(new AuditLog
         {
-            UserId = "admin",
+            UserId = SystemActorId,
             Username = "Admin",
             Action = "BULK_IMPORT_USERS",
             Resource = "Users",
@@ -348,7 +351,7 @@ public class AdminService : IAdminService
 
     public async Task<TrackerMetaAdminDto> GetTrackerMetaAsync(CancellationToken ct = default)
     {
-        var categories = await _trackerDb.Categories.ToListAsync(ct);
+        var categories = await _trackerDb.Categories.IgnoreQueryFilters().AsNoTracking().ToListAsync(ct);
         var income = categories.Where(c => c.Type == FlowType.INCOME).Select(c => c.Name).Distinct().ToList();
         var expense = categories.Where(c => c.Type == FlowType.EXPENSE).Select(c => c.Name).Distinct().ToList();
 
@@ -359,7 +362,7 @@ public class AdminService : IAdminService
 
         return new TrackerMetaAdminDto
         {
-            PaymentMethods = ["CASH", "BANK_TRANSFER", "BKASH", "NAGAD", "ROCKET", "CREDIT_CARD", "DEBIT_CARD"],
+            PaymentMethods = ["CASH", "BANK", "MOBILE_BANKING", "CREDIT_CARD"],
             IncomeCategories = income,
             ExpenseCategories = expense
         };
@@ -369,7 +372,7 @@ public class AdminService : IAdminService
     {
         _adminDb.AuditLogs.Add(new AuditLog
         {
-            UserId = "admin",
+            UserId = SystemActorId,
             Username = "Admin",
             Action = "UPDATE_TRACKER_META",
             Resource = "TrackerMeta",
@@ -384,8 +387,8 @@ public class AdminService : IAdminService
     {
         var query = _adminDb.AuditLogs.AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(userId))
-            query = query.Where(a => a.UserId == userId);
+        if (!string.IsNullOrWhiteSpace(userId) && Guid.TryParse(userId, out var parsedUid))
+            query = query.Where(a => a.UserId == parsedUid);
 
         if (!string.IsNullOrWhiteSpace(action))
             query = query.Where(a => a.Action.Contains(action));
@@ -405,7 +408,7 @@ public class AdminService : IAdminService
                 new AuditLog
                 {
                     Id = Guid.NewGuid(),
-                    UserId = "00000000-0000-0000-0000-000000000001",
+                    UserId = SystemActorId,
                     Username = "shakik",
                     Action = "SYSTEM_INITIALIZE",
                     Resource = "System",
@@ -488,7 +491,7 @@ public class AdminService : IAdminService
             Count = 10 + (m.Month * 5)
         }).ToList();
 
-        var transactions = await _trackerDb.Transactions.ToListAsync(ct);
+        var transactions = await _trackerDb.Transactions.IgnoreQueryFilters().AsNoTracking().ToListAsync(ct);
 
         var transactionVolume = months.Select(m =>
         {
@@ -533,10 +536,10 @@ public class AdminService : IAdminService
             new() { Name = "insurance_companies", RowCount = await _insuranceDb.Companies.CountAsync(ct), Seeded = await _insuranceDb.Companies.AnyAsync(ct) },
             new() { Name = "insurance_products", RowCount = await _insuranceDb.InsuranceProducts.CountAsync(ct), Seeded = await _insuranceDb.InsuranceProducts.AnyAsync(ct) },
             new() { Name = "news_articles", RowCount = await _newsDb.Articles.CountAsync(ct), Seeded = await _newsDb.Articles.AnyAsync(ct) },
-            new() { Name = "news_platforms", RowCount = await _newsDb.Platforms.CountAsync(ct), Seeded = await _newsDb.Platforms.AnyAsync(ct) },
-            new() { Name = "investment_leads", RowCount = await _investmentDb.InvestmentLeads.CountAsync(ct), Seeded = await _investmentDb.InvestmentLeads.AnyAsync(ct) },
-            new() { Name = "tracker_categories", RowCount = await _trackerDb.Categories.CountAsync(ct), Seeded = await _trackerDb.Categories.AnyAsync(ct) },
-            new() { Name = "tracker_accounts", RowCount = await _trackerDb.Accounts.CountAsync(ct), Seeded = await _trackerDb.Accounts.AnyAsync(ct) }
+            new() { Name = "ad_platforms", RowCount = await _investmentDb.Platforms.CountAsync(ct), Seeded = await _investmentDb.Platforms.AnyAsync(ct) },
+            new() { Name = "investment_leads", RowCount = await _investmentDb.InvestmentLeads.IgnoreQueryFilters().CountAsync(ct), Seeded = await _investmentDb.InvestmentLeads.IgnoreQueryFilters().AnyAsync(ct) },
+            new() { Name = "tracker_categories", RowCount = await _trackerDb.Categories.IgnoreQueryFilters().CountAsync(ct), Seeded = await _trackerDb.Categories.IgnoreQueryFilters().AnyAsync(ct) },
+            new() { Name = "tracker_accounts", RowCount = await _trackerDb.Accounts.IgnoreQueryFilters().CountAsync(ct), Seeded = await _trackerDb.Accounts.IgnoreQueryFilters().AnyAsync(ct) }
         };
 
         return new SeedStatusDto
@@ -576,7 +579,7 @@ public class AdminService : IAdminService
 
             _adminDb.AuditLogs.Add(new AuditLog
             {
-                UserId = "admin",
+                UserId = SystemActorId,
                 Username = "Admin",
                 Action = "TRIGGER_SEED_DATA",
                 Resource = "DatabaseSeeder",
@@ -591,7 +594,7 @@ public class AdminService : IAdminService
         {
             _adminDb.AuditLogs.Add(new AuditLog
             {
-                UserId = "admin",
+                UserId = SystemActorId,
                 Username = "Admin",
                 Action = "SEED_DATA_ERROR",
                 Resource = "DatabaseSeeder",
@@ -803,7 +806,7 @@ public class AdminService : IAdminService
 
         _adminDb.AuditLogs.Add(new AuditLog
         {
-            UserId = modifiedBy ?? "admin",
+            UserId = ParseActorId(modifiedBy),
             Username = modifiedBy ?? "Admin",
             Action = "SAVE_RULE_CONFIG",
             Resource = "RuleConfig",
@@ -824,7 +827,7 @@ public class AdminService : IAdminService
         _adminDb.RuleConfigs.Remove(existing);
         _adminDb.AuditLogs.Add(new AuditLog
         {
-            UserId = "admin",
+            UserId = SystemActorId,
             Username = "Admin",
             Action = "DELETE_RULE_CONFIG",
             Resource = "RuleConfig",
@@ -905,7 +908,7 @@ public class AdminService : IAdminService
         }
 
         // 4. Investment Leads
-        var leads = await _investmentDb.InvestmentLeads.ToListAsync(ct);
+        var leads = await _investmentDb.InvestmentLeads.IgnoreQueryFilters().ToListAsync(ct);
         foreach (var l in leads.Take(5))
         {
             var date = l.LastVerifiedActiveAt ?? now.AddDays(-15);
@@ -963,7 +966,7 @@ public class AdminService : IAdminService
 
         _adminDb.AuditLogs.Add(new AuditLog
         {
-            UserId = verifiedBy,
+            UserId = ParseActorId(verifiedBy),
             Username = verifiedBy,
             Action = "TOUCH_DATA_FRESHNESS",
             Resource = category,
@@ -981,7 +984,7 @@ public class AdminService : IAdminService
     // ─────────────────────────────────────────────────────────────
     public async Task<List<ScamShieldReviewDto>> GetScamReviewQueueAsync(string? status = null, CancellationToken ct = default)
     {
-        var leads = await _investmentDb.InvestmentLeads.ToListAsync(ct);
+        var leads = await _investmentDb.InvestmentLeads.IgnoreQueryFilters().ToListAsync(ct);
         var reviews = await _adminDb.ScamShieldReviews.ToListAsync(ct);
         var result = new List<ScamShieldReviewDto>();
 
@@ -1059,7 +1062,7 @@ public class AdminService : IAdminService
         existing.ReviewedAt = DateTime.UtcNow;
 
         // Also sync risk score back to investment_lead
-        var lead = await _investmentDb.InvestmentLeads.FindAsync([existing.LeadId], ct);
+        var lead = await _investmentDb.InvestmentLeads.IgnoreQueryFilters().FirstOrDefaultAsync(l => l.Id == existing.LeadId, ct);
         if (lead != null)
         {
             lead.TrustScore = Math.Clamp(100 - req.RiskScore, 0, 100);
@@ -1070,7 +1073,7 @@ public class AdminService : IAdminService
 
         _adminDb.AuditLogs.Add(new AuditLog
         {
-            UserId = reviewedBy ?? "admin",
+            UserId = ParseActorId(reviewedBy),
             Username = reviewedBy ?? "Admin",
             Action = "REVIEW_SCAM_SHIELD_LEAD",
             Resource = "ScamShield",
@@ -1113,7 +1116,7 @@ public class AdminService : IAdminService
         {
             var initial = new AdminSession
             {
-                AdminUserId = "00000000-0000-0000-0000-000000000001",
+                AdminUserId = SystemActorId,
                 Username = "shakik",
                 Role = "SuperAdmin",
                 IpAddress = "127.0.0.1 (Current Session)",
@@ -1131,7 +1134,7 @@ public class AdminService : IAdminService
         return sessions.Select(s => new AdminSessionDto
         {
             Id = s.Id,
-            AdminUserId = s.AdminUserId,
+            AdminUserId = s.AdminUserId.ToString(),
             Username = s.Username,
             Role = s.Role,
             IpAddress = s.IpAddress,
@@ -1150,7 +1153,7 @@ public class AdminService : IAdminService
         session.IsRevoked = true;
         _adminDb.AuditLogs.Add(new AuditLog
         {
-            UserId = "admin",
+            UserId = SystemActorId,
             Username = "Admin",
             Action = "REVOKE_SESSION",
             Resource = "AdminSessions",
@@ -1169,7 +1172,7 @@ public class AdminService : IAdminService
         {
             var defaultRole = new AdminRoleAssignment
             {
-                UserId = "00000000-0000-0000-0000-000000000001",
+                UserId = SystemActorId,
                 Username = "shakik",
                 Role = "SuperAdmin",
                 PermissionsJson = System.Text.Json.JsonSerializer.Serialize(new[] { "ALL_ACCESS", "MANAGE_RULES", "REVIEW_SCAMS", "MANAGE_USERS", "VIEW_AUDIT_LOGS", "MANAGE_AI", "MANAGE_SYSTEM" }),
@@ -1185,7 +1188,7 @@ public class AdminService : IAdminService
         return roles.Select(r => new AdminRoleDto
         {
             Id = r.Id,
-            UserId = r.UserId,
+            UserId = r.UserId.ToString(),
             Username = r.Username,
             Role = r.Role,
             Permissions = System.Text.Json.JsonSerializer.Deserialize<List<string>>(r.PermissionsJson) ?? new(),
@@ -1197,13 +1200,13 @@ public class AdminService : IAdminService
 
     public async Task<AdminRoleDto> SaveRoleAsync(SaveAdminRoleRequest request, string assignedBy, CancellationToken ct = default)
     {
-        var existing = await _adminDb.AdminRoles.FirstOrDefaultAsync(r => r.UserId == request.UserId, ct);
+        var existing = await _adminDb.AdminRoles.FirstOrDefaultAsync(r => r.UserId == ParseActorId(request.UserId), ct);
         var permissionsJson = System.Text.Json.JsonSerializer.Serialize(request.Permissions);
         if (existing is null)
         {
             existing = new AdminRoleAssignment
             {
-                UserId = request.UserId,
+                UserId = ParseActorId(request.UserId),
                 Username = request.Username,
                 Role = request.Role,
                 PermissionsJson = permissionsJson,
@@ -1224,7 +1227,7 @@ public class AdminService : IAdminService
 
         _adminDb.AuditLogs.Add(new AuditLog
         {
-            UserId = "admin",
+            UserId = SystemActorId,
             Username = assignedBy,
             Action = "ASSIGN_ROLE",
             Resource = "AdminRoles",
@@ -1237,7 +1240,7 @@ public class AdminService : IAdminService
         return new AdminRoleDto
         {
             Id = existing.Id,
-            UserId = existing.UserId,
+            UserId = existing.UserId.ToString(),
             Username = existing.Username,
             Role = existing.Role,
             Permissions = request.Permissions,
@@ -1351,7 +1354,7 @@ public class AdminService : IAdminService
 
         _adminDb.AuditLogs.Add(new AuditLog
         {
-            UserId = "admin",
+            UserId = SystemActorId,
             Username = updatedBy,
             Action = "UPDATE_AI_PROMPT",
             Resource = "AiPrompts",
@@ -1388,7 +1391,7 @@ public class AdminService : IAdminService
         {
             var seed = new AiFeedbackItem
             {
-                UserId = "user-101",
+                UserId = SystemActorId,
                 PromptKey = "FINANCIAL_ADVISOR",
                 UserQuery = "What is the maximum investment limit for Poribar Sanchayapatra?",
                 ModelResponse = "The maximum limit is Tk 50 Lakh for an individual woman.",
@@ -1406,7 +1409,7 @@ public class AdminService : IAdminService
         return list.Select(f => new AiFeedbackDto
         {
             Id = f.Id,
-            UserId = f.UserId,
+            UserId = f.UserId.ToString(),
             PromptKey = f.PromptKey,
             UserQuery = f.UserQuery,
             ModelResponse = f.ModelResponse,
@@ -1444,7 +1447,7 @@ public class AdminService : IAdminService
                 new()
                 {
                     TicketNumber = "TCK-1001",
-                    UserId = "user-102",
+                    UserId = SystemActorId,
                     UserEmail = "tanvir.h@gmail.com",
                     Category = "DATA_INACCURACY",
                     Subject = "City Bank DPS interest rate discrepancy",
@@ -1456,7 +1459,7 @@ public class AdminService : IAdminService
                 new()
                 {
                     TicketNumber = "TCK-1002",
-                    UserId = "user-105",
+                    UserId = SystemActorId,
                     UserEmail = "rashid.ctg@yahoo.com",
                     Category = "SCAM_REPORT",
                     Subject = "High yield crypto arbitrage group targeting Chittagong investors",
@@ -1476,7 +1479,7 @@ public class AdminService : IAdminService
         {
             Id = t.Id,
             TicketNumber = t.TicketNumber,
-            UserId = t.UserId,
+            UserId = t.UserId.ToString(),
             UserEmail = t.UserEmail,
             Category = t.Category,
             Subject = t.Subject,
@@ -1504,7 +1507,7 @@ public class AdminService : IAdminService
 
         _adminDb.AuditLogs.Add(new AuditLog
         {
-            UserId = "admin",
+            UserId = SystemActorId,
             Username = "Admin",
             Action = "UPDATE_SUPPORT_TICKET",
             Resource = "SupportTickets",
@@ -1518,7 +1521,7 @@ public class AdminService : IAdminService
         {
             Id = ticket.Id,
             TicketNumber = ticket.TicketNumber,
-            UserId = ticket.UserId,
+            UserId = ticket.UserId.ToString(),
             UserEmail = ticket.UserEmail,
             Category = ticket.Category,
             Subject = ticket.Subject,
@@ -1635,7 +1638,7 @@ public class AdminService : IAdminService
 
         _adminDb.AuditLogs.Add(new AuditLog
         {
-            UserId = "admin",
+            UserId = SystemActorId,
             Username = updatedBy,
             Action = "UPDATE_FEATURE_FLAG",
             Resource = "FeatureFlags",
@@ -1672,7 +1675,7 @@ public class AdminService : IAdminService
                     Severity = "HIGH",
                     Description = "5 failed password attempts on admin account from IP 103.205.71.14 (Dhaka/ISP-Link)",
                     IpAddress = "103.205.71.14",
-                    TargetUserId = "00000000-0000-0000-0000-000000000001",
+                    TargetUserId = SystemActorId,
                     IsAcknowledged = false,
                     DetectedAt = DateTime.UtcNow.AddMinutes(-45)
                 },
@@ -1682,7 +1685,7 @@ public class AdminService : IAdminService
                     Severity = "MEDIUM",
                     Description = "Admin triggered complete download of user demographic records",
                     IpAddress = "127.0.0.1",
-                    TargetUserId = "shakik",
+                    TargetUserId = SystemActorId,
                     IsAcknowledged = true,
                     AcknowledgedBy = "shakik",
                     DetectedAt = DateTime.UtcNow.AddHours(-18),
@@ -1701,7 +1704,7 @@ public class AdminService : IAdminService
             Severity = a.Severity,
             Description = a.Description,
             IpAddress = a.IpAddress,
-            TargetUserId = a.TargetUserId,
+            TargetUserId = a.TargetUserId?.ToString(),
             IsAcknowledged = a.IsAcknowledged,
             DetectedAt = a.DetectedAt,
             AcknowledgedBy = a.AcknowledgedBy
@@ -1806,7 +1809,7 @@ public class AdminService : IAdminService
         _adminDb.LearningCurriculum.Add(item);
         _adminDb.AuditLogs.Add(new AuditLog
         {
-            UserId = "admin",
+            UserId = SystemActorId,
             Username = author,
             Action = "CREATE_CURRICULUM_LESSON",
             Resource = "Curriculum",
@@ -1838,7 +1841,7 @@ public class AdminService : IAdminService
         {
             var seed = new PrivacyDsarRequest
             {
-                UserId = "00000000-0000-0000-0000-000000000001",
+                UserId = SystemActorId,
                 UserEmail = "shakik@finox.io",
                 RequestType = "DATA_EXPORT",
                 Status = "COMPLETED",
@@ -1856,7 +1859,7 @@ public class AdminService : IAdminService
         return requests.Select(r => new PrivacyDsarDto
         {
             Id = r.Id,
-            UserId = r.UserId,
+            UserId = r.UserId.ToString(),
             UserEmail = r.UserEmail,
             RequestType = r.RequestType,
             Status = r.Status,
@@ -1881,11 +1884,11 @@ public class AdminService : IAdminService
 
         _adminDb.AuditLogs.Add(new AuditLog
         {
-            UserId = "admin",
+            UserId = SystemActorId,
             Username = processedBy,
             Action = "UPDATE_DSAR_REQUEST",
             Resource = "PrivacyDSAR",
-            ResourceId = dsar.UserId,
+            ResourceId = dsar.UserId.ToString(),
             Details = $"DSAR request for {dsar.UserEmail} updated to {request.Status}",
             Timestamp = DateTime.UtcNow
         });
@@ -1957,7 +1960,7 @@ public class AdminService : IAdminService
 
         _adminDb.AuditLogs.Add(new AuditLog
         {
-            UserId = "admin",
+            UserId = SystemActorId,
             Username = overriddenBy,
             Action = "OVERRIDE_FOREX_RATE",
             Resource = "ForexRates",
