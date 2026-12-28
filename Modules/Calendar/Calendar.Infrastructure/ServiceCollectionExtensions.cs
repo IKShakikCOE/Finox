@@ -1,8 +1,7 @@
-using Calendar.Domain;
+using Calendar.Application.Interfaces;
 using Calendar.Infrastructure.Persistence;
-using Finox.Shared.Application;
+using Calendar.Infrastructure.Services;
 using Finox.Shared.Infrastructure;
-using Finox.Shared.Infrastructure.Crud;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -15,7 +14,7 @@ public static class ServiceCollectionExtensions
         IConfiguration configuration)
     {
         services.AddModuleDbContext<CalendarDbContext>(configuration);
-        services.AddScoped<ICrudService<CalendarEvent>, CrudService<CalendarEvent, CalendarDbContext>>();
+        services.AddScoped<ICalendarEventService, CalendarEventService>();
         return services;
     }
 }
