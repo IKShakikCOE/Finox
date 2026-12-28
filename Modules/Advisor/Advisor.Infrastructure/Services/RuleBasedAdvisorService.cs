@@ -1,7 +1,9 @@
 using Advisor.Application;
+using Advisor.Application.DTOs;
 using Advisor.Domain;
 using Advisor.Infrastructure.Persistence;
 using Finox.Shared.Domain;
+using Microsoft.EntityFrameworkCore;
 
 namespace Advisor.Infrastructure.Services;
 
@@ -18,33 +20,67 @@ public sealed class RuleBasedAdvisorService : IAdvisorService
         _idGen = idGen;
     }
 
-    public async Task<AdvisorMessage> ReplyAsync(string userMessage, Guid userId, string? context = null, CancellationToken ct = default)
+    public async Task<AdvisorMessageDto> ReplyAsync(AdvisorChatRequest request, CancellationToken ct = default)
     {
+        var userMessage = request.Message.Trim();
+        if (string.IsNullOrWhiteSpace(userMessage))
+            throw ValidationException.ForField("message", "The 'message' field is required.");
+
         var userUtc = DateTimeOffset.UtcNow;
+        var assistantUtc = userUtc.AddMilliseconds(1);
 
         var userMsg = new AdvisorMessage
         {
             Id = _idGen.NewId(),
-            OwnerId = userId,
+            OwnerId = _user.Id,
+            ConversationId = request.ConversationId,
             Role = "user",
             Content = userMessage,
             SentAt = userUtc
         };
         _db.AdvisorMessages.Add(userMsg);
 
-        var replyContent = GenerateReply(userMessage);
         var assistantMsg = new AdvisorMessage
         {
             Id = _idGen.NewId(),
-            OwnerId = userId,
+            OwnerId = _user.Id,
+            ConversationId = request.ConversationId,
             Role = "assistant",
-            Content = replyContent,
-            SentAt = userUtc.AddMilliseconds(1)
+            Content = GenerateReply(userMessage),
+            SentAt = assistantUtc
         };
         _db.AdvisorMessages.Add(assistantMsg);
 
         await _db.SaveChangesAsync(ct);
-        return assistantMsg;
+        return new AdvisorMessageDto(assistantMsg.Id, assistantMsg.ConversationId, assistantMsg.Role, assistantMsg.Content, assistantMsg.SentAt);
+    }
+
+    public async Task<IReadOnlyList<AdvisorMessageDto>> GetHistoryAsync(Guid? conversationId, CancellationToken ct = default)
+    {
+        IQueryable<AdvisorMessage> query = _db.AdvisorMessages.AsNoTracking();
+        if (conversationId.HasValue)
+            query = query.Where(m => m.ConversationId == conversationId.Value);
+
+        return await query
+            .OrderBy(m => m.SentAt)
+            .ThenByDescending(m => m.Role)
+            .Select(m => new AdvisorMessageDto(m.Id, m.ConversationId, m.Role, m.Content, m.SentAt))
+            .ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<AdvisorConversationDto>> GetConversationsAsync(CancellationToken ct = default)
+        => await _db.Conversations.AsNoTracking()
+            .OrderByDescending(c => c.LastMessageAt)
+            .Select(c => new AdvisorConversationDto(c.Id, c.Title, c.LastMessageAt, c.IsArchived, c.CreatedAt))
+            .ToListAsync(ct);
+
+    public async Task ClearHistoryAsync(Guid? conversationId, CancellationToken ct = default)
+    {
+        IQueryable<AdvisorMessage> query = _db.AdvisorMessages;
+        if (conversationId.HasValue)
+            query = query.Where(m => m.ConversationId == conversationId.Value);
+
+        await query.ExecuteDeleteAsync(ct);
     }
 
     internal static string GenerateReply(string message)
@@ -127,6 +163,3 @@ public sealed class RuleBasedAdvisorService : IAdvisorService
                "I'm your financial intelligence partner. Ask me about spending breakdown, budget rules, savings instruments in Bangladesh, or ad ROI optimization in English or বাংলা.";
     }
 }
-
-
-
