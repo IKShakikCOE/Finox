@@ -1,12 +1,14 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using Advisor.Application;
+using Advisor.Application.DTOs;
 using Advisor.Domain;
 using Advisor.Infrastructure.Persistence;
 using Finox.Shared.Domain;
+using Finox.Shared.Infrastructure.Options;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace Advisor.Infrastructure.Services;
 
@@ -28,7 +30,7 @@ public sealed class GeminiAdvisorService : IAdvisorService
         ICurrentUser user,
         IIdGenerator idGen,
         HttpClient httpClient,
-        IConfiguration configuration,
+        IOptions<GeminiOptions> geminiOptions,
         ILogger<GeminiAdvisorService> logger)
     {
         _db = db;
@@ -36,19 +38,35 @@ public sealed class GeminiAdvisorService : IAdvisorService
         _idGen = idGen;
         _httpClient = httpClient;
         _logger = logger;
-        _apiKey = configuration["Gemini:ApiKey"] ?? string.Empty;
-        var configuredModel = configuration["Gemini:Model"];
-        _model = string.IsNullOrWhiteSpace(configuredModel) ? PrimaryFallbackModel : configuredModel.Trim();
+        var opts = geminiOptions.Value;
+        _apiKey = opts.ApiKey;
+        _model = string.IsNullOrWhiteSpace(opts.Model) ? PrimaryFallbackModel : opts.Model.Trim();
     }
 
-    public async Task<AdvisorMessage> ReplyAsync(string userMessage, Guid userId, string? context = null, CancellationToken ct = default)
+    public async Task<AdvisorMessageDto> ReplyAsync(AdvisorChatRequest request, CancellationToken ct = default)
     {
+        var userMessage = request.Message.Trim();
+        if (string.IsNullOrWhiteSpace(userMessage))
+            throw ValidationException.ForField("message", "The 'message' field is required.");
+
         var userUtc = DateTimeOffset.UtcNow;
         var assistantUtc = userUtc.AddMilliseconds(1);
 
-        var recentHistory = await _db.AdvisorMessages
-            .AsNoTracking()
-            .Where(m => !m.Content.StartsWith("Sorry, I am having trouble"))
+        Guid? conversationId = request.ConversationId;
+        if (conversationId.HasValue)
+        {
+            var conv = await _db.Conversations.FirstOrDefaultAsync(c => c.Id == conversationId.Value, ct)
+                ?? throw new NotFoundException($"Conversation '{conversationId}' was not found.");
+            conv.LastMessageAt = assistantUtc;
+            conv.UpdatedAt = DateTime.UtcNow;
+        }
+
+        IQueryable<AdvisorMessage> historyQuery = _db.AdvisorMessages.AsNoTracking()
+            .Where(m => !m.Content.StartsWith("Sorry, I am having trouble"));
+        if (conversationId.HasValue)
+            historyQuery = historyQuery.Where(m => m.ConversationId == conversationId.Value);
+
+        var recentHistory = await historyQuery
             .OrderByDescending(m => m.SentAt)
             .ThenBy(m => m.Role)
             .Take(6)
@@ -58,19 +76,21 @@ public sealed class GeminiAdvisorService : IAdvisorService
         var userMsg = new AdvisorMessage
         {
             Id = _idGen.NewId(),
-            OwnerId = userId,
+            OwnerId = _user.Id,
+            ConversationId = conversationId,
             Role = "user",
             Content = userMessage,
             SentAt = userUtc
         };
         _db.AdvisorMessages.Add(userMsg);
 
-        var replyContent = await GenerateReplyAsync(userMessage, context, recentHistory, ct);
+        var replyContent = await GenerateReplyAsync(userMessage, request.Context, recentHistory, ct);
 
         var assistantMsg = new AdvisorMessage
         {
             Id = _idGen.NewId(),
-            OwnerId = userId,
+            OwnerId = _user.Id,
+            ConversationId = conversationId,
             Role = "assistant",
             Content = replyContent,
             SentAt = assistantUtc
@@ -78,7 +98,35 @@ public sealed class GeminiAdvisorService : IAdvisorService
         _db.AdvisorMessages.Add(assistantMsg);
 
         await _db.SaveChangesAsync(ct);
-        return assistantMsg;
+        return new AdvisorMessageDto(assistantMsg.Id, assistantMsg.ConversationId, assistantMsg.Role, assistantMsg.Content, assistantMsg.SentAt);
+    }
+
+    public async Task<IReadOnlyList<AdvisorMessageDto>> GetHistoryAsync(Guid? conversationId, CancellationToken ct = default)
+    {
+        IQueryable<AdvisorMessage> query = _db.AdvisorMessages.AsNoTracking();
+        if (conversationId.HasValue)
+            query = query.Where(m => m.ConversationId == conversationId.Value);
+
+        return await query
+            .OrderBy(m => m.SentAt)
+            .ThenByDescending(m => m.Role)
+            .Select(m => new AdvisorMessageDto(m.Id, m.ConversationId, m.Role, m.Content, m.SentAt))
+            .ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<AdvisorConversationDto>> GetConversationsAsync(CancellationToken ct = default)
+        => await _db.Conversations.AsNoTracking()
+            .OrderByDescending(c => c.LastMessageAt)
+            .Select(c => new AdvisorConversationDto(c.Id, c.Title, c.LastMessageAt, c.IsArchived, c.CreatedAt))
+            .ToListAsync(ct);
+
+    public async Task ClearHistoryAsync(Guid? conversationId, CancellationToken ct = default)
+    {
+        IQueryable<AdvisorMessage> query = _db.AdvisorMessages;
+        if (conversationId.HasValue)
+            query = query.Where(m => m.ConversationId == conversationId.Value);
+
+        await query.ExecuteDeleteAsync(ct);
     }
 
     private async Task<string> GenerateReplyAsync(
