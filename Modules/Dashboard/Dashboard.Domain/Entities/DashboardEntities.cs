@@ -1,7 +1,6 @@
-namespace Dashboard.Domain.ReadModels;
+namespace Dashboard.Domain.Entities;
 
-/// <summary>Read-only projection models mapped strictly to existing PostgreSQL schemas.</summary>
-public sealed class AccountReadModel
+public sealed class Account
 {
     public Guid Id { get; set; }
     public Guid OwnerId { get; set; }
@@ -12,7 +11,7 @@ public sealed class AccountReadModel
     public bool IsActive { get; set; }
 }
 
-public sealed class CategoryReadModel
+public sealed class Category
 {
     public Guid Id { get; set; }
     public Guid? OwnerId { get; set; }
@@ -22,7 +21,7 @@ public sealed class CategoryReadModel
     public Guid? ParentId { get; set; }
 }
 
-public sealed class LedgerTransactionReadModel
+public sealed class LedgerTransaction
 {
     public Guid Id { get; set; }
     public Guid OwnerId { get; set; }
@@ -32,16 +31,16 @@ public sealed class LedgerTransactionReadModel
     public string Type { get; set; } = string.Empty;
     public DateOnly Date { get; set; }
     public Guid? CategoryId { get; set; }
-    public CategoryReadModel? Category { get; set; }
+    public Category? Category { get; set; }
     public DateTime? DeletedAt { get; set; }
 }
 
-public sealed class BudgetReadModel
+public sealed class Budget
 {
     public Guid Id { get; set; }
     public Guid OwnerId { get; set; }
     public Guid CategoryId { get; set; }
-    public CategoryReadModel? Category { get; set; }
+    public Category? Category { get; set; }
     public decimal AllocatedAmount { get; set; }
     public string Period { get; set; } = "MONTHLY";
     public DateOnly? StartDate { get; set; }
@@ -50,7 +49,7 @@ public sealed class BudgetReadModel
     public bool IsActive { get; set; }
 }
 
-public sealed class ArticleReadModel
+public sealed class Article
 {
     public Guid Id { get; set; }
     public string Title { get; set; } = string.Empty;
@@ -60,13 +59,13 @@ public sealed class ArticleReadModel
     public string? ReadTime { get; set; }
 }
 
-public sealed class AdPlatformReadModel
+public sealed class AdPlatform
 {
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;
 }
 
-public sealed class AdCampaignReadModel
+public sealed class AdCampaign
 {
     public Guid Id { get; set; }
     public Guid? OwnerId { get; set; }
@@ -77,7 +76,7 @@ public sealed class AdCampaignReadModel
     public decimal? Revenue { get; set; }
 }
 
-public sealed class MutualFundReadModel
+public sealed class MutualFund
 {
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;
@@ -87,14 +86,14 @@ public sealed class MutualFundReadModel
     public string? RiskLevel { get; set; }
 }
 
-public sealed class BankProductReadModel
+public sealed class BankProduct
 {
     public Guid Id { get; set; }
     public string Category { get; set; } = string.Empty;
     public decimal InterestRate { get; set; }
 }
 
-public sealed class CalendarEventReadModel
+public sealed class CalendarEvent
 {
     public Guid Id { get; set; }
     public Guid? OwnerId { get; set; }

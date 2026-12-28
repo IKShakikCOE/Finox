@@ -1,49 +1,46 @@
-using Finox.Shared.API.Controllers;
-using Tracker.Application;
-using Tracker.Domain;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Tracker.Application;
+using Tracker.Application.DTOs.Categories;
 
 namespace Tracker.API.Controllers;
 
-/// <summary>
-/// CRUD for categories. Returns hierarchical (parents with children) by default.
-/// GET /api/categories/flat returns all categories in a flat list for dropdowns.
-/// System categories are visible to all but cannot be modified/deleted.
-/// </summary>
+[ApiController]
 [Route("api/categories")]
-public sealed class CategoriesController : CrudControllerBase<Category>
+public sealed class CategoriesController : ControllerBase
 {
-    private readonly ICategoryService _categoryService;
+    private readonly ICategoryService _service;
 
-    public CategoriesController(ICategoryService service) : base(service)
-    {
-        _categoryService = service;
-    }
+    public CategoriesController(ICategoryService service) => _service = service;
 
-    /// <summary>Returns parent categories with children nested (hierarchical view).</summary>
     [HttpGet]
-    public override async Task<ActionResult<IReadOnlyList<Category>>> List(CancellationToken ct)
-    {
-        var results = await _categoryService.ListAsync(ct);
-        return Ok(results);
-    }
+    public async Task<ActionResult<IReadOnlyList<CategoryDto>>> List(CancellationToken ct)
+        => Ok(await _service.ListAsync(ct));
 
-    /// <summary>Returns all categories flat (for select dropdowns).</summary>
     [HttpGet("flat")]
-    public async Task<ActionResult<IReadOnlyList<Category>>> ListFlat(CancellationToken ct)
-    {
-        var results = await _categoryService.ListFlatAsync(ct);
-        return Ok(results);
-    }
+    public async Task<ActionResult<IReadOnlyList<CategoryDto>>> ListFlat(CancellationToken ct)
+        => Ok(await _service.ListFlatAsync(ct));
 
-    /// <summary>Returns subcategories for a given parent category.</summary>
-    [HttpGet("{id}/subcategories")]
-    public async Task<ActionResult<IReadOnlyList<Category>>> GetSubcategories(Guid id, CancellationToken ct)
+    [HttpGet("{id:guid}/subcategories")]
+    public async Task<ActionResult<IReadOnlyList<CategoryDto>>> GetSubcategories(Guid id, CancellationToken ct)
+        => Ok(await _service.GetSubcategoriesAsync(id, ct));
+
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<CategoryDto>> GetById(Guid id, CancellationToken ct)
+        => Ok(await _service.GetByIdAsync(id, ct));
+
+    [HttpPost]
+    public async Task<ActionResult<CategoryDto>> Create([FromBody] SaveCategoryRequest request, CancellationToken ct)
+        => StatusCode(StatusCodes.Status201Created, await _service.CreateAsync(request, ct));
+
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<CategoryDto>> Update(Guid id, [FromBody] SaveCategoryRequest request, CancellationToken ct)
+        => Ok(await _service.UpdateAsync(id, request, ct));
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
-        var results = await _categoryService.GetSubcategoriesAsync(id, ct);
-        return Ok(results);
+        await _service.DeleteAsync(id, ct);
+        return NoContent();
     }
 }
-
-
-
