@@ -1,58 +1,39 @@
-using Calendar.Domain;
-using Calendar.Infrastructure.Persistence;
-using Finox.Shared.Application;
-using Finox.Shared.Domain;
+using Calendar.Application.DTOs;
+using Calendar.Application.Interfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace Calendar.API.Controllers;
 
-/// <summary>Calendar events: GET (with from/to date-range filters), POST, PUT, DELETE.</summary>
 [ApiController]
 [Route("api/calendar/events")]
 public sealed class CalendarController : ControllerBase
 {
-    private readonly CalendarDbContext _db;
-    private readonly ICrudService<CalendarEvent> _crud;
+    private readonly ICalendarEventService _service;
 
-    public CalendarController(CalendarDbContext db, ICrudService<CalendarEvent> crud)
-    {
-        _db = db;
-        _crud = crud;
-    }
+    public CalendarController(ICalendarEventService service) => _service = service;
 
     [HttpGet]
-    public async Task<ActionResult<List<CalendarEvent>>> List(
+    public async Task<ActionResult<IReadOnlyList<CalendarEventDto>>> List(
         [FromQuery] DateOnly? from, [FromQuery] DateOnly? to, CancellationToken ct)
-    {
-        IQueryable<CalendarEvent> q = _db.CalendarEvents.AsNoTracking();
-        if (from.HasValue) q = q.Where(e => e.Date >= from.Value);
-        if (to.HasValue) q = q.Where(e => e.Date <= to.Value);
+        => Ok(await _service.ListAsync(from, to, ct));
 
-        return Ok(await q.OrderBy(e => e.Date).ThenBy(e => e.Time).ToListAsync(ct));
-    }
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<CalendarEventDto>> GetById(Guid id, CancellationToken ct)
+        => Ok(await _service.GetByIdAsync(id, ct));
 
     [HttpPost]
-    public async Task<ActionResult<CalendarEvent>> Create([FromBody] CalendarEvent input, CancellationToken ct)
-    {
-        if (string.IsNullOrWhiteSpace(input.Title) || string.IsNullOrWhiteSpace(input.Type))
-            throw new ValidationException("title and type are required.");
-        return StatusCode(StatusCodes.Status201Created, await _crud.CreateAsync(input, ct));
-    }
+    public async Task<ActionResult<CalendarEventDto>> Create([FromBody] SaveCalendarEventRequest request, CancellationToken ct)
+        => StatusCode(StatusCodes.Status201Created, await _service.CreateAsync(request, ct));
 
     [HttpPut("{id:guid}")]
-    public async Task<ActionResult<CalendarEvent>> Update(Guid id, [FromBody] CalendarEvent input, CancellationToken ct)
-    {
-        if (string.IsNullOrWhiteSpace(input.Title) || string.IsNullOrWhiteSpace(input.Type))
-            throw new ValidationException("title and type are required.");
-        return Ok(await _crud.UpdateAsync(id, input, ct));
-    }
+    public async Task<ActionResult<CalendarEventDto>> Update(Guid id, [FromBody] SaveCalendarEventRequest request, CancellationToken ct)
+        => Ok(await _service.UpdateAsync(id, request, ct));
 
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
-        await _crud.DeleteAsync(id, ct);
+        await _service.DeleteAsync(id, ct);
         return NoContent();
     }
 }
