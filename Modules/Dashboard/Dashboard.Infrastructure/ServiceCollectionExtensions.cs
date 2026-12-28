@@ -1,3 +1,7 @@
+using Dashboard.Application.Interfaces;
+using Dashboard.Infrastructure.Persistence;
+using Dashboard.Infrastructure.Services;
+using Finox.Shared.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -9,6 +13,8 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        services.AddModuleDbContext<DashboardReadDbContext>(configuration);
+        services.AddScoped<IDashboardService, DashboardService>();
         return services;
     }
 }

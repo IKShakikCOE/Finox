@@ -80,4 +80,8 @@
     <Project Path="Modules/Admin/Admin.Infrastructure/Admin.Infrastructure.csproj" />
     <Project Path="Modules/Admin/Admin.API/Admin.API.csproj" />
   </Folder>
+
+  <Folder Name="/tests/">
+    <Project Path="tests/Finox.UnitTests/Finox.UnitTests.csproj" />
+  </Folder>
 </Solution>
