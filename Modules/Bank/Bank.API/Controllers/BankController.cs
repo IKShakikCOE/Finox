@@ -1,9 +1,7 @@
-using Bank.Domain;
-using Bank.Infrastructure.Persistence;
-using Finox.Shared.Domain;
+using Bank.Application.DTOs;
+using Bank.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace Bank.API.Controllers;
 
@@ -12,46 +10,24 @@ namespace Bank.API.Controllers;
 [Route("api/banks")]
 public sealed class BankController : ControllerBase
 {
-    private readonly BankDbContext _db;
+    private readonly IBankService _service;
 
-    public BankController(BankDbContext db) => _db = db;
+    public BankController(IBankService service) => _service = service;
 
     [HttpGet]
-    public async Task<ActionResult<List<BankEntity>>> GetBanks(CancellationToken ct)
-        => Ok(await _db.Banks.AsNoTracking().ToListAsync(ct));
+    public async Task<ActionResult<IReadOnlyList<BankDto>>> GetBanks(CancellationToken ct)
+        => Ok(await _service.GetBanksAsync(ct));
 
     [HttpGet("products")]
-    public async Task<ActionResult<List<BankProduct>>> GetProducts(
+    public async Task<ActionResult<IReadOnlyList<BankProductDto>>> GetProducts(
         [FromQuery] string? category, [FromQuery] Guid? bankId, CancellationToken ct)
-    {
-        IQueryable<BankProduct> query = _db.BankProducts.AsNoTracking();
-
-        if (!string.IsNullOrWhiteSpace(category))
-            query = query.Where(p => p.Category == category);
-        if (bankId.HasValue)
-            query = query.Where(p => p.BankId == bankId);
-
-        return Ok(await query.ToListAsync(ct));
-    }
+        => Ok(await _service.GetProductsAsync(category, bankId, ct));
 
     [HttpGet("profiles")]
-    public async Task<ActionResult<List<BankProfile>>> GetProfiles(CancellationToken ct)
-    {
-        var banks = await _db.BankProfiles.AsNoTracking().ToListAsync(ct);
-        return Ok(banks);
-    }
+    public async Task<ActionResult<IReadOnlyList<BankProfileDto>>> GetProfiles(CancellationToken ct)
+        => Ok(await _service.GetProfilesAsync(ct));
 
-    [HttpGet("{id}")]
-    public async Task<ActionResult<BankProfile>> GetProfile(Guid id, CancellationToken ct)
-    {
-        var profile = await _db.BankProfiles.AsNoTracking()
-            .FirstOrDefaultAsync(p => p.Id == id, ct);
-        if (profile is null)
-            throw new NotFoundException($"No bank profile with id '{id}' was found.");
-        return Ok(profile);
-    }
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<BankProfileDto>> GetProfile(Guid id, CancellationToken ct)
+        => Ok(await _service.GetProfileByIdAsync(id, ct));
 }
-
-
-
-
