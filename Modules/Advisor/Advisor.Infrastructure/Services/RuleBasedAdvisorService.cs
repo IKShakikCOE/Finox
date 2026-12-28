@@ -20,7 +20,7 @@ public sealed class RuleBasedAdvisorService : IAdvisorService
 
     public async Task<AdvisorMessage> ReplyAsync(string userMessage, Guid userId, string? context = null, CancellationToken ct = default)
     {
-        var now = DateTimeOffset.UtcNow.ToString("o");
+        var userUtc = DateTimeOffset.UtcNow;
 
         var userMsg = new AdvisorMessage
         {
@@ -28,7 +28,7 @@ public sealed class RuleBasedAdvisorService : IAdvisorService
             OwnerId = userId,
             Role = "user",
             Content = userMessage,
-            Timestamp = now
+            Timestamp = userUtc.ToString("o")
         };
         _db.Set<AdvisorMessage>().Add(userMsg);
 
@@ -39,7 +39,7 @@ public sealed class RuleBasedAdvisorService : IAdvisorService
             OwnerId = userId,
             Role = "assistant",
             Content = replyContent,
-            Timestamp = now
+            Timestamp = userUtc.AddMilliseconds(1).ToString("o")
         };
         _db.Set<AdvisorMessage>().Add(assistantMsg);
 

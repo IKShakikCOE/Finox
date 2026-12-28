@@ -44,6 +44,7 @@ public sealed class AdvisorController : ControllerBase
     {
         var messages = await _db.Set<AdvisorMessage>().AsNoTracking()
             .OrderBy(m => m.Timestamp)
+            .ThenByDescending(m => m.Role)
             .ToListAsync(ct);
         return Ok(messages);
     }

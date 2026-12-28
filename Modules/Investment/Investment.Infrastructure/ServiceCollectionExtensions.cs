@@ -28,7 +28,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IDeepInvestigatorService, DeepInvestigatorService>();
 
         services.AddScoped<ICrawlerOrchestratorService, CrawlerOrchestratorService>();
-        services.AddHostedService<InvestmentCrawlerBackgroundService>();
+        if (configuration.GetValue<bool>("Crawler:Enabled"))
+        {
+            services.AddHostedService<InvestmentCrawlerBackgroundService>();
+        }
         return services;
     }
 }
