@@ -1,4 +1,6 @@
+using Bank.Application.Interfaces;
 using Bank.Infrastructure.Persistence;
+using Bank.Infrastructure.Services;
 using Finox.Shared.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +14,7 @@ public static class ServiceCollectionExtensions
         IConfiguration configuration)
     {
         services.AddModuleDbContext<BankDbContext>(configuration);
+        services.AddScoped<IBankService, BankService>();
         return services;
     }
 }
