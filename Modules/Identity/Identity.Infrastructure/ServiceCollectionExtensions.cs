@@ -1,4 +1,5 @@
 using Finox.Shared.Infrastructure;
+using Identity.Application.Interfaces;
 using Identity.Domain;
 using Identity.Infrastructure.Persistence;
 using Identity.Infrastructure.Services;
@@ -15,10 +16,13 @@ public static class ServiceCollectionExtensions
     {
         services.AddModuleDbContext<IdentityDbContext>(configuration);
 
-        services.Configure<KeycloakOptions>(
-            configuration.GetSection(KeycloakOptions.SectionName));
+        services.AddOptions<KeycloakOptions>()
+            .Bind(configuration.GetSection(KeycloakOptions.SectionName))
+            .ValidateOnStart();
 
         services.AddHttpClient<IKeycloakAdminClient, KeycloakAdminClient>();
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IUserService, UserService>();
 
         return services;
     }
