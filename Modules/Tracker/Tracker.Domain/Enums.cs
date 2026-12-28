@@ -65,3 +65,31 @@ public enum BillingCycle
     MONTHLY,
     YEARLY
 }
+
+public enum DebtType
+{
+    LENT,
+    BORROWED
+}
+
+public enum DebtStatus
+{
+    UNPAID,
+    PARTIAL,
+    SETTLED
+}
+
+public enum NoteCategory
+{
+    GENERAL,
+    TAX,
+    LOAN,
+    AGREEMENT
+}
+
+public enum NotePriority
+{
+    HIGH,
+    MEDIUM,
+    LOW
+}

@@ -1,6 +1,7 @@
 using Finox.Shared.Application;
 using Finox.Shared.Infrastructure;
 using Tracker.Application;
+using Tracker.Application.Interfaces;
 using Tracker.Domain;
 using Tracker.Infrastructure.Persistence;
 using Tracker.Infrastructure.Services;
@@ -32,6 +33,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICrudService<Subscription>, Finox.Shared.Infrastructure.Crud.CrudService<Subscription, TrackerDbContext>>();
         services.AddScoped<ICrudService<SubscriptionPaymentHistory>, Finox.Shared.Infrastructure.Crud.CrudService<SubscriptionPaymentHistory, TrackerDbContext>>();
         services.AddScoped<ICrudService<RecurringRule>, Finox.Shared.Infrastructure.Crud.CrudService<RecurringRule, TrackerDbContext>>();
+        services.AddScoped<IDebtService, DebtService>();
+        services.AddScoped<IFinancialNoteService, FinancialNoteService>();
 
         return services;
     }

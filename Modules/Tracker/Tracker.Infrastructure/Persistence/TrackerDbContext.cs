@@ -31,6 +31,8 @@ public class TrackerDbContext : DbContext
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
     public DbSet<SubscriptionPaymentHistory> SubscriptionPaymentHistories => Set<SubscriptionPaymentHistory>();
     public DbSet<RecurringRule> RecurringRules => Set<RecurringRule>();
+    public DbSet<Debt> Debts => Set<Debt>();
+    public DbSet<FinancialNote> FinancialNotes => Set<FinancialNote>();
 
     /// <summary>
     /// The owner id used by the per-user query filter. Read at query-translation time so a
