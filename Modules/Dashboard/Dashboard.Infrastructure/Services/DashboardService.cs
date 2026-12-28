@@ -1,6 +1,6 @@
 using Dashboard.Application.DTOs;
 using Dashboard.Application.Interfaces;
-using Dashboard.Domain.ReadModels;
+using Dashboard.Domain.Entities;
 using Dashboard.Infrastructure.Persistence;
 using Finox.Shared.Domain;
 using Microsoft.EntityFrameworkCore;
@@ -295,7 +295,7 @@ public sealed class DashboardService : IDashboardService
             return [];
 
         var categories = await _db.Categories
-            .Select(c => new CategoryReadModel
+            .Select(c => new Category
             {
                 Id = c.Id,
                 Name = c.Name,
@@ -361,7 +361,7 @@ public sealed class DashboardService : IDashboardService
                     return parent;
                 return categories.TryGetValue(x.CategoryId, out var self)
                     ? self
-                    : new CategoryReadModel { Id = x.CategoryId, Name = "Other" };
+                    : new Category { Id = x.CategoryId, Name = "Other" };
             })
             .Select(g =>
             {

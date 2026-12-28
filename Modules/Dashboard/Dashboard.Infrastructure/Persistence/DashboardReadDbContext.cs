@@ -1,4 +1,4 @@
-using Dashboard.Domain.ReadModels;
+using Dashboard.Domain.Entities;
 using Finox.Shared.Domain;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,7 +7,7 @@ namespace Dashboard.Infrastructure.Persistence;
 /// <summary>
 /// Dedicated read-only EF Core context for Dashboard reporting queries.
 /// Enforces <see cref="QueryTrackingBehavior.NoTracking"/>, blocks writes, and isolates
-/// user-owned projections without importing any other module's Infrastructure assembly.
+/// user-owned entities without importing any other module's Infrastructure assembly.
 /// </summary>
 public sealed class DashboardReadDbContext : DbContext
 {
@@ -21,16 +21,16 @@ public sealed class DashboardReadDbContext : DbContext
         ChangeTracker.AutoDetectChangesEnabled = false;
     }
 
-    public DbSet<AccountReadModel> Accounts => Set<AccountReadModel>();
-    public DbSet<CategoryReadModel> Categories => Set<CategoryReadModel>();
-    public DbSet<LedgerTransactionReadModel> Transactions => Set<LedgerTransactionReadModel>();
-    public DbSet<BudgetReadModel> Budgets => Set<BudgetReadModel>();
-    public DbSet<ArticleReadModel> Articles => Set<ArticleReadModel>();
-    public DbSet<AdPlatformReadModel> AdPlatforms => Set<AdPlatformReadModel>();
-    public DbSet<AdCampaignReadModel> AdCampaigns => Set<AdCampaignReadModel>();
-    public DbSet<MutualFundReadModel> MutualFunds => Set<MutualFundReadModel>();
-    public DbSet<BankProductReadModel> BankProducts => Set<BankProductReadModel>();
-    public DbSet<CalendarEventReadModel> CalendarEvents => Set<CalendarEventReadModel>();
+    public DbSet<Account> Accounts => Set<Account>();
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<LedgerTransaction> Transactions => Set<LedgerTransaction>();
+    public DbSet<Budget> Budgets => Set<Budget>();
+    public DbSet<Article> Articles => Set<Article>();
+    public DbSet<AdPlatform> AdPlatforms => Set<AdPlatform>();
+    public DbSet<AdCampaign> AdCampaigns => Set<AdCampaign>();
+    public DbSet<MutualFund> MutualFunds => Set<MutualFund>();
+    public DbSet<BankProduct> BankProducts => Set<BankProduct>();
+    public DbSet<CalendarEvent> CalendarEvents => Set<CalendarEvent>();
 
     public Guid? CurrentOwnerId => _currentUser.IsAuthenticated ? _currentUser.Id : null;
 
@@ -50,21 +50,21 @@ public sealed class DashboardReadDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.Entity<AccountReadModel>(e =>
+        modelBuilder.Entity<Account>(e =>
         {
             e.ToTable("financial_accounts", "tracker");
             e.HasKey(x => x.Id);
             e.HasQueryFilter(x => CurrentOwnerId != null && x.OwnerId == CurrentOwnerId.Value);
         });
 
-        modelBuilder.Entity<CategoryReadModel>(e =>
+        modelBuilder.Entity<Category>(e =>
         {
             e.ToTable("categories", "tracker");
             e.HasKey(x => x.Id);
             e.HasQueryFilter(x => x.OwnerId == null || (CurrentOwnerId != null && x.OwnerId == CurrentOwnerId.Value));
         });
 
-        modelBuilder.Entity<LedgerTransactionReadModel>(e =>
+        modelBuilder.Entity<LedgerTransaction>(e =>
         {
             e.ToTable("ledger_transactions", "tracker");
             e.HasKey(x => x.Id);
@@ -72,7 +72,7 @@ public sealed class DashboardReadDbContext : DbContext
             e.HasQueryFilter(x => CurrentOwnerId != null && x.OwnerId == CurrentOwnerId.Value && x.DeletedAt == null);
         });
 
-        modelBuilder.Entity<BudgetReadModel>(e =>
+        modelBuilder.Entity<Budget>(e =>
         {
             e.ToTable("budgets", "tracker");
             e.HasKey(x => x.Id);
@@ -80,39 +80,39 @@ public sealed class DashboardReadDbContext : DbContext
             e.HasQueryFilter(x => CurrentOwnerId != null && x.OwnerId == CurrentOwnerId.Value);
         });
 
-        modelBuilder.Entity<ArticleReadModel>(e =>
+        modelBuilder.Entity<Article>(e =>
         {
             e.ToTable("articles", "news");
             e.HasKey(x => x.Id);
         });
 
-        modelBuilder.Entity<AdPlatformReadModel>(e =>
+        modelBuilder.Entity<AdPlatform>(e =>
         {
             e.ToTable("ad_platforms", "investment");
             e.HasKey(x => x.Id);
         });
 
-        modelBuilder.Entity<AdCampaignReadModel>(e =>
+        modelBuilder.Entity<AdCampaign>(e =>
         {
             e.ToTable("ad_campaigns", "investment");
             e.HasKey(x => x.Id);
             e.HasQueryFilter(x => CurrentOwnerId != null && x.OwnerId == CurrentOwnerId.Value);
         });
 
-        modelBuilder.Entity<MutualFundReadModel>(e =>
+        modelBuilder.Entity<MutualFund>(e =>
         {
             e.ToTable("funds", "mutual_funds");
             e.HasKey(x => x.Id);
             e.Property(x => x.ReturnRate1Y).HasColumnName("return_rate1y");
         });
 
-        modelBuilder.Entity<BankProductReadModel>(e =>
+        modelBuilder.Entity<BankProduct>(e =>
         {
             e.ToTable("products", "bank");
             e.HasKey(x => x.Id);
         });
 
-        modelBuilder.Entity<CalendarEventReadModel>(e =>
+        modelBuilder.Entity<CalendarEvent>(e =>
         {
             e.ToTable("events", "calendar");
             e.HasKey(x => x.Id);

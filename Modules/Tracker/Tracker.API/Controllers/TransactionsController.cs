@@ -1,39 +1,47 @@
-using Finox.Shared.API.Controllers;
-using Tracker.Application;
-using Tracker.Domain;
+using Finox.Shared.Application;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Tracker.Application;
+using Tracker.Application.DTOs.Transactions;
 
 namespace Tracker.API.Controllers;
 
-/// <summary>
-/// CRUD + filtered list for the current user's transactions (Requirement 10).
-/// Supports <c>?type=INCOME|EXPENSE</c> and <c>?search=</c> query params.
-/// </summary>
+[ApiController]
 [Route("api/transactions")]
-public sealed class TransactionsController : CrudControllerBase<Transaction>
+public sealed class TransactionsController : ControllerBase
 {
-    private readonly ITransactionService _transactionService;
+    private readonly ITransactionService _service;
 
-    public TransactionsController(ITransactionService service) : base(service)
-    {
-        _transactionService = service;
-    }
+    public TransactionsController(ITransactionService service) => _service = service;
 
     [HttpGet]
-    public override async Task<ActionResult<IReadOnlyList<Transaction>>> List(CancellationToken ct)
+    public async Task<ActionResult<IReadOnlyList<TransactionDto>>> List(
+        [FromQuery] string? type, [FromQuery] string? search, CancellationToken ct)
+        => Ok(await _service.ListAsync(type, search, ct));
+
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<TransactionDto>> GetById(Guid id, CancellationToken ct)
+        => Ok(await _service.GetByIdAsync(id, ct));
+
+    [HttpPost]
+    public async Task<ActionResult<TransactionDto>> Create([FromBody] SaveTransactionRequest request, CancellationToken ct)
+        => StatusCode(StatusCodes.Status201Created, await _service.CreateAsync(request, ct));
+
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<TransactionDto>> Update(Guid id, [FromBody] SaveTransactionRequest request, CancellationToken ct)
+        => Ok(await _service.UpdateAsync(id, request, ct));
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
-        var type = HttpContext.Request.Query["type"].FirstOrDefault();
-        var search = HttpContext.Request.Query["search"].FirstOrDefault();
+        await _service.DeleteAsync(id, ct);
+        return NoContent();
+    }
 
-        if (string.IsNullOrWhiteSpace(type) && string.IsNullOrWhiteSpace(search))
-        {
-            return Ok(await _transactionService.ListAsync(ct));
-        }
-
-        var results = await _transactionService.ListAsync(type, search, ct);
-        return Ok(results);
+    [HttpPost("bulk-delete")]
+    public async Task<IActionResult> BulkDelete([FromBody] BulkDeleteRequest request, CancellationToken ct)
+    {
+        await _service.BulkDeleteAsync(request.Ids, ct);
+        return NoContent();
     }
 }
-
-
-

@@ -1,23 +1,38 @@
-using Finox.Shared.Application;
-using Finox.Shared.API.Controllers;
-using Tracker.Domain;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Tracker.Application;
+using Tracker.Application.DTOs.Budgets;
 
 namespace Tracker.API.Controllers;
 
-/// <summary>
-/// CRUD for the current user's budgets (Requirement 13). No bulk-delete per the contract.
-/// </summary>
+[ApiController]
 [Route("api/budgets")]
-public sealed class BudgetsController : CrudControllerBase<Budget>
+public sealed class BudgetsController : ControllerBase
 {
-    public BudgetsController(ICrudService<Budget> service) : base(service) { }
+    private readonly IBudgetService _service;
 
-    // Budget contract does not include bulk-delete; hide the base action.
-    [NonAction]
-    public override Task<IActionResult> BulkDelete([FromBody] IReadOnlyCollection<Guid> ids, CancellationToken ct)
-        => base.BulkDelete(ids, ct);
+    public BudgetsController(IBudgetService service) => _service = service;
+
+    [HttpGet]
+    public async Task<ActionResult<IReadOnlyList<BudgetDto>>> List(CancellationToken ct)
+        => Ok(await _service.ListAsync(ct));
+
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<BudgetDto>> GetById(Guid id, CancellationToken ct)
+        => Ok(await _service.GetByIdAsync(id, ct));
+
+    [HttpPost]
+    public async Task<ActionResult<BudgetDto>> Create([FromBody] SaveBudgetRequest request, CancellationToken ct)
+        => StatusCode(StatusCodes.Status201Created, await _service.CreateAsync(request, ct));
+
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult<BudgetDto>> Update(Guid id, [FromBody] SaveBudgetRequest request, CancellationToken ct)
+        => Ok(await _service.UpdateAsync(id, request, ct));
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+    {
+        await _service.DeleteAsync(id, ct);
+        return NoContent();
+    }
 }
-
-
-
