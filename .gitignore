@@ -33,3 +33,7 @@ artifacts/
 *.env
 secrets.json
 appsettings.*.local.json
+
+# Python bytecode cache
+__pycache__/
+*.py[cod]

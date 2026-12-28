@@ -3,6 +3,7 @@ using Finox.Shared.Infrastructure.Crud;
 using Finox.Shared.Infrastructure.Errors;
 using Finox.Shared.Infrastructure.Identity;
 using Finox.Shared.Infrastructure.Json;
+using Finox.Shared.Infrastructure.Options;
 using Finox.Shared.Application;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -21,6 +22,7 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        services.AddFinoxCoreOptions(configuration);
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddSingleton<IIdGenerator, GuidIdGenerator>();
